@@ -78,7 +78,7 @@ export default function TasksPanel({ tasks, expanded, onAdd, onToggle, onPriorit
 
       <div
         className={cx(
-          "overflow-y-auto px-[22px] [scrollbar-color:rgba(60,60,67,0.25)_transparent] [scrollbar-width:thin]",
+          "overflow-y-auto px-[22px]",
           expanded
             ? "max-h-[65vh] min-h-[210px]"
             : "max-h-[230px] min-h-[148px] min-[1500px]:min-h-[160px] max-[800px]:max-h-[240px]",

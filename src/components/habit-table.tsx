@@ -61,7 +61,7 @@ export default function HabitTable(p: Props) {
         </div>
       </div>
 
-      <div className="overflow-x-auto [scrollbar-color:rgba(60,60,67,0.25)_transparent] [scrollbar-width:thin]">
+      <div className="overflow-x-auto">
         <table className="w-full min-w-[1080px] table-fixed border-separate border-spacing-0 text-[11px] max-[800px]:min-w-[1100px]">
           <colgroup>
             <col className="w-[200px] max-[800px]:w-[180px] max-[520px]:w-[160px]" />
