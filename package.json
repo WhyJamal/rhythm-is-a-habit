@@ -63,6 +63,7 @@
         "to": "node.exe"
       }
     ],
+    "publish": [{ "provider": "github", "owner": "WhyJamal", "repo": "rhythm-is-a-habit" }],
     "win": {
       "target": "nsis",
       "icon": "assets/icon.png"
