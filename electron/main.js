@@ -80,7 +80,7 @@ function waitForServer(url, timeoutMs = 40000) {
         resolve();
       });
       req.on("error", () => {
-        if (Date.now() - started > timeoutMs) reject(new Error("Server ishga tushmadi (timeout)"));
+        if (Date.now() - started > timeoutMs) reject(new Error("Сервер не запустился (тайм-аут)"));
         else setTimeout(attempt, 300);
       });
     };
@@ -138,7 +138,7 @@ async function startServer() {
 
   serverProcess.on("exit", (code) => {
     if (!quitting && code !== 0) {
-      dialog.showErrorBox("Rhythm", `Ichki server to'xtab qoldi (kod: ${code}).`);
+      dialog.showErrorBox("Rhythm", `Внутренний сервер остановился (код: ${code}).`);
       app.quit();
     }
   });
@@ -175,12 +175,12 @@ function setupAutoUpdate() {
   autoUpdater.on("update-downloaded", async (info) => {
     const { response } = await dialog.showMessageBox(mainWindow, {
       type: "info",
-      buttons: ["Hozir qayta ishga tushirish", "Keyinroq"],
+      buttons: ["Перезапустить сейчас", "Позже"],
       defaultId: 0,
       cancelId: 1,
-      title: "Yangilanish",
-      message: `Rhythm ${info.version} versiyasi tayyor.`,
-      detail: "Qayta ishga tushirsangiz, yangilanish o'rnatiladi. Ma'lumotlaringiz saqlanib qoladi.",
+      title: "Обновление",
+      message: `Версия Rhythm ${info.version} готова к установке.`,
+      detail: "После перезапуска обновление будет установлено. Ваши данные сохранятся.",
     });
     if (response === 0) {
       quitting = true;
@@ -211,7 +211,7 @@ if (!app.requestSingleInstanceLock()) {
       createWindow(await startServer());
       setupAutoUpdate();
     } catch (err) {
-      dialog.showErrorBox("Rhythm ishga tushmadi", String((err && err.message) || err));
+      dialog.showErrorBox("Не удалось запустить Rhythm", String((err && err.message) || err));
       app.quit();
     }
   });
