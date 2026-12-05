@@ -1,0 +1,128 @@
+"use server";
+
+import bcrypt from "bcryptjs";
+import { auth } from "@/lib/auth";
+import { ISO_DATE, monthRange } from "@/lib/dates";
+import { prisma } from "@/lib/prisma";
+import {
+  HABIT_ICONS,
+  type ChecksMap,
+  type HabitColor,
+  type HabitDTO,
+  type IconName,
+  type TaskDTO,
+} from "@/lib/types";
+
+async function requireUserId() {
+  const session = await auth();
+  if (!session?.user?.id) throw new Error("UNAUTHORIZED");
+  return session.user.id;
+}
+
+/* ---------- Odatlar ---------- */
+
+export async function getMonthChecks(year: number, month0: number): Promise<ChecksMap> {
+  const userId = await requireUserId();
+  const { start, end } = monthRange(year, month0);
+  const rows = await prisma.habitCheck.findMany({
+    where: { date: { gte: start, lte: end }, habit: { userId } },
+    select: { habitId: true, date: true },
+  });
+  const map: ChecksMap = {};
+  for (const row of rows) (map[row.date] ??= []).push(row.habitId);
+  return map;
+}
+
+export async function setCheck(habitId: string, date: string, checked: boolean) {
+  const userId = await requireUserId();
+  if (!ISO_DATE.test(date)) throw new Error("BAD_DATE");
+  const habit = await prisma.habit.findFirst({ where: { id: habitId, userId }, select: { id: true } });
+  if (!habit) throw new Error("NOT_FOUND");
+
+  if (checked) {
+    await prisma.habitCheck.upsert({
+      where: { habitId_date: { habitId, date } },
+      create: { habitId, date },
+      update: {},
+    });
+  } else {
+    await prisma.habitCheck.deleteMany({ where: { habitId, date } });
+  }
+}
+
+export async function createHabit(input: {
+  title: string;
+  goal: string;
+  icon: IconName;
+  color: HabitColor;
+}): Promise<HabitDTO> {
+  const userId = await requireUserId();
+  const title = input.title.trim().slice(0, 40);
+  const goal = input.goal.trim().slice(0, 35);
+  if (!title) throw new Error("EMPTY_TITLE");
+  const icon = (HABIT_ICONS as readonly string[]).includes(input.icon) ? input.icon : "sun";
+  const color: HabitColor = input.color === "blue" ? "blue" : "green";
+
+  const position = await prisma.habit.count({ where: { userId } });
+  const habit = await prisma.habit.create({ data: { userId, title, goal, icon, color, position } });
+  return { id: habit.id, title: habit.title, goal: habit.goal, icon: icon as IconName, color };
+}
+
+export async function resetDemo() {
+  const userId = await requireUserId();
+  await prisma.$transaction([
+    prisma.habitCheck.deleteMany({ where: { habit: { userId } } }),
+    prisma.user.update({ where: { id: userId }, data: { demo: false } }),
+  ]);
+}
+
+/* ---------- Vazifalar ---------- */
+
+export async function createTask(title: string): Promise<TaskDTO> {
+  const userId = await requireUserId();
+  const clean = title.trim().slice(0, 100);
+  if (!clean) throw new Error("EMPTY_TITLE");
+  const task = await prisma.task.create({ data: { userId, title: clean } });
+  return { id: task.id, title: task.title, done: task.done, priority: task.priority };
+}
+
+export async function updateTask(id: string, patch: { done?: boolean; priority?: boolean }) {
+  const userId = await requireUserId();
+  const data: { done?: boolean; priority?: boolean } = {};
+  if (typeof patch.done === "boolean") data.done = patch.done;
+  if (typeof patch.priority === "boolean") data.priority = patch.priority;
+  await prisma.task.updateMany({ where: { id, userId }, data });
+}
+
+export async function deleteTask(id: string) {
+  const userId = await requireUserId();
+  await prisma.task.deleteMany({ where: { id, userId } });
+}
+
+/* ---------- Kabinet ---------- */
+
+type Result = { ok: true } | { ok: false; error: string };
+
+export async function updateProfile(name: string): Promise<Result> {
+  const userId = await requireUserId();
+  const clean = name.trim();
+  if (clean.length < 2 || clean.length > 50) {
+    return { ok: false, error: "Имя должно содержать от 2 до 50 символов" };
+  }
+  await prisma.user.update({ where: { id: userId }, data: { name: clean } });
+  return { ok: true };
+}
+
+export async function changePassword(current: string, next: string): Promise<Result> {
+  const userId = await requireUserId();
+  if (next.length < 8 || next.length > 72) {
+    return { ok: false, error: "Новый пароль должен содержать от 8 до 72 символов" };
+  }
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user || !(await bcrypt.compare(current, user.passwordHash))) {
+    return { ok: false, error: "Текущий пароль указан неверно" };
+  }
+  const passwordHash = await bcrypt.hash(next, 12);
+  await prisma.user.update({ where: { id: userId }, data: { passwordHash } });
+  return { ok: true };
+}

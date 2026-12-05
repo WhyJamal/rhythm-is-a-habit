@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           String       @id @default(cuid())
+  name         String
+  email        String       @unique
+  passwordHash String
+  demo         Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+  habits       Habit[]
+  tasks        Task[]
+}
+
+model Habit {
+  id        String       @id @default(cuid())
+  userId    String
+  title     String
+  goal      String       @default("")
+  icon      String       @default("sun")
+  color     String       @default("green")
+  position  Int          @default(0)
+  createdAt DateTime     @default(now())
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  checks    HabitCheck[]
+
+  @@index([userId])
+}
+
+model HabitCheck {
+  id      String @id @default(cuid())
+  habitId String
+  date    String
+  habit   Habit  @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@unique([habitId, date])
+  @@index([date])
+}
+
+model Task {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  done      Boolean  @default(false)
+  priority  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
