@@ -44,7 +44,32 @@ if (!fs.existsSync(nativeInServer)) {
   fs.copyFileSync(nativeInRoot, nativeInServer);
 }
 
-// 6) Aynan shu Node (better-sqlite3 shu versiyaga mos o'rnatilgan) — ilova bilan birga ketadi
+// 6) electron-builder extraResources ichiga "node_modules" papkalarini nusxalamaydi
+//    (shuning uchun o'rnatilgan ilovada better-sqlite3 topilmay qolgan edi).
+//    Ularni (va .next ni) vaqtincha boshqa nomga o'zgartiramiz, ilova ishga tushganda
+//    electron/main.js ularni restore-names.json bo'yicha qaytaradi.
+const RENAMES = { node_modules: "_nm", ".next": "_dotnext" };
+
+function findDirs(dir, names, found = []) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const full = path.join(dir, entry.name);
+    findDirs(full, names, found); // ichkaridagilar oldin topiladi
+    if (names.includes(entry.name)) found.push(full);
+  }
+  return found;
+}
+
+for (const full of findDirs(server, Object.keys(RENAMES))) {
+  fs.renameSync(full, path.join(path.dirname(full), RENAMES[path.basename(full)]));
+}
+
+const restoreList = findDirs(server, Object.values(RENAMES))
+  .map((p) => path.relative(server, p).split(path.sep).join("/"))
+  .sort((a, b) => a.split("/").length - b.split("/").length); // ota-papkalar oldin
+fs.writeFileSync(path.join(server, "restore-names.json"), JSON.stringify(restoreList));
+
+// 7) Aynan shu Node (better-sqlite3 shu versiyaga mos o'rnatilgan) — ilova bilan birga ketadi
 fs.copyFileSync(process.execPath, path.join(out, "node.exe"));
 
 console.log("app-build tayyor:", out, "| Node", process.version);

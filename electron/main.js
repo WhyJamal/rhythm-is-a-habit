@@ -82,7 +82,28 @@ function waitForServer(url, timeoutMs = 40000) {
   });
 }
 
+// prepare-desktop.js "node_modules" va ".next" papkalarini vaqtincha _nm / _dotnext deb nomlagan edi
+// (electron-builder ularni tashlab yuborgani uchun). Bu yerda asl nomlariga qaytaramiz.
+const RESTORE = { _nm: "node_modules", _dotnext: ".next" };
+
+function restoreNames() {
+  const listFile = path.join(serverDir, "restore-names.json");
+  if (!fs.existsSync(listFile)) return;
+  const list = JSON.parse(fs.readFileSync(listFile, "utf8"));
+  for (const rel of list) {
+    const segs = rel.split("/");
+    const last = segs.pop();
+    const parent = path.join(serverDir, ...segs.map((s) => RESTORE[s] || s));
+    const src = path.join(parent, last);
+    const dst = path.join(parent, RESTORE[last]);
+    if (!fs.existsSync(src)) continue; // allaqachon qaytarilgan
+    if (fs.existsSync(dst)) fs.rmSync(dst, { recursive: true, force: true }); // yangilanishdan qolgan eskisi
+    fs.renameSync(src, dst);
+  }
+}
+
 async function startServer() {
+  restoreNames();
   const dataDir = app.getPath("userData");
   fs.mkdirSync(dataDir, { recursive: true });
   const dbPath = path.join(dataDir, "ritm.db");
