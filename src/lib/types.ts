@@ -15,6 +15,7 @@ export type IconName =
   | "trend"
   | "calendar"
   | "trash"
+  | "edit"
   | "chart"
   | "user"
   | "logout";

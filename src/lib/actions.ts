@@ -68,6 +68,32 @@ export async function createHabit(input: {
   return { id: habit.id, title: habit.title, goal: habit.goal, icon: icon as IconName, color };
 }
 
+function cleanHabit(input: { title: string; goal: string; icon: IconName; color: HabitColor }) {
+  const title = input.title.trim().slice(0, 40);
+  const goal = input.goal.trim().slice(0, 35);
+  if (!title) throw new Error("EMPTY_TITLE");
+  const icon = (HABIT_ICONS as readonly string[]).includes(input.icon) ? input.icon : "sun";
+  const color: HabitColor = input.color === "blue" ? "blue" : "green";
+  return { title, goal, icon: icon as IconName, color };
+}
+
+export async function updateHabit(
+  id: string,
+  input: { title: string; goal: string; icon: IconName; color: HabitColor },
+): Promise<HabitDTO> {
+  const userId = await requireUserId();
+  const data = cleanHabit(input);
+  const res = await prisma.habit.updateMany({ where: { id, userId }, data });
+  if (!res.count) throw new Error("NOT_FOUND");
+  return { id, ...data };
+}
+
+export async function deleteHabit(id: string) {
+  const userId = await requireUserId();
+  // HabitCheck yozuvlari onDelete: Cascade orqali o'chadi
+  await prisma.habit.deleteMany({ where: { id, userId } });
+}
+
 export async function resetDemo() {
   const userId = await requireUserId();
   await prisma.$transaction([

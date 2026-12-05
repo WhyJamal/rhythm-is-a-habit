@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Icon from "@/components/icon";
-import type { HabitColor, IconName } from "@/lib/types";
-import { btnPrimary, cx, field, glassStrong, tap } from "@/lib/ui";
+import Spinner from "@/components/spinner";
+import type { HabitColor, HabitDTO, IconName } from "@/lib/types";
+import { btnPrimary, btnSecondary, cx, field, glassStrong, tap } from "@/lib/ui";
 
 const iconChoices: { icon: IconName; label: string }[] = [
   { icon: "sun", label: "Солнце" },
@@ -14,18 +15,24 @@ const iconChoices: { icon: IconName; label: string }[] = [
   { icon: "moon", label: "Луна" },
 ];
 
+type Values = { title: string; goal: string; icon: IconName; color: HabitColor };
+
 type Props = {
+  habit?: HabitDTO | null;
   onClose: () => void;
-  onCreate: (values: { title: string; goal: string; icon: IconName; color: HabitColor }) => Promise<void>;
+  onSave: (values: Values) => Promise<void>;
+  onDelete?: () => Promise<void>;
 };
 
-export default function HabitModal({ onClose, onCreate }: Props) {
+export default function HabitModal({ habit, onClose, onSave, onDelete }: Props) {
+  const editing = !!habit;
   const dialog = useRef<HTMLDivElement>(null);
-  const [title, setTitle] = useState("");
-  const [goal, setGoal] = useState("");
-  const [icon, setIcon] = useState<IconName>("sun");
-  const [color, setColor] = useState<HabitColor>("green");
+  const [title, setTitle] = useState(habit?.title ?? "");
+  const [goal, setGoal] = useState(habit?.goal ?? "");
+  const [icon, setIcon] = useState<IconName>(habit?.icon ?? "sun");
+  const [color, setColor] = useState<HabitColor>(habit?.color ?? "green");
   const [busy, setBusy] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -58,7 +65,17 @@ export default function HabitModal({ onClose, onCreate }: Props) {
     if (!title.trim() || busy) return;
     setBusy(true);
     try {
-      await onCreate({ title, goal, icon, color });
+      await onSave({ title, goal, icon, color });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async () => {
+    if (!onDelete || busy) return;
+    setBusy(true);
+    try {
+      await onDelete();
     } finally {
       setBusy(false);
     }
@@ -85,7 +102,7 @@ export default function HabitModal({ onClose, onCreate }: Props) {
       >
         <div className="mb-6 flex items-center justify-between">
           <h2 id="modal-title" className="text-[22px] font-bold tracking-[-0.04em]">
-            Новая привычка
+            {editing ? "Изменить привычку" : "Новая привычка"}
           </h2>
           <button
             onClick={onClose}
@@ -165,9 +182,46 @@ export default function HabitModal({ onClose, onCreate }: Props) {
             ))}
           </div>
           <button className={cx(btnPrimary, "mt-5 w-full py-3.5 text-[15px]")} type="submit" disabled={busy || !title.trim()}>
-            <Icon name="plus" size={16} />
-            Добавить
+            {busy && !confirmDelete ? <Spinner size={16} /> : <Icon name={editing ? "check" : "plus"} size={16} />}
+            {editing ? "Сохранить" : "Добавить"}
           </button>
+          {editing && onDelete && (
+            <div className="mt-3">
+              {confirmDelete ? (
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    className={cx(btnSecondary, "flex-1 py-3")}
+                    onClick={() => setConfirmDelete(false)}
+                    disabled={busy}
+                  >
+                    Отмена
+                  </button>
+                  <button
+                    type="button"
+                    onClick={remove}
+                    disabled={busy}
+                    className={cx(
+                      tap,
+                      "inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-ios-red py-3 text-[13px] font-semibold text-white active:scale-95",
+                    )}
+                  >
+                    {busy ? <Spinner size={15} /> : <Icon name="trash" size={15} />}
+                    Удалить навсегда
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(true)}
+                  className={cx(btnSecondary, "w-full py-3 text-ios-red")}
+                >
+                  <Icon name="trash" size={15} />
+                  Удалить привычку
+                </button>
+              )}
+            </div>
+          )}
         </form>
       </div>
     </div>

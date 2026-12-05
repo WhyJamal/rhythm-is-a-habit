@@ -4,6 +4,7 @@ import { signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import Icon from "@/components/icon";
+import Spinner from "@/components/spinner";
 import { changePassword, updateProfile } from "@/lib/actions";
 import { btnPrimary, btnSecondary, cx, field } from "@/lib/ui";
 
@@ -48,6 +49,7 @@ export function NameForm({ initialName }: { initialName: string }) {
       </label>
       <NoticeLine notice={notice} />
       <button className={btnPrimary} type="submit" disabled={busy || name.trim() === initialName}>
+        {busy && <Spinner size={15} />}
         Сохранить
       </button>
     </form>
@@ -98,6 +100,7 @@ export function PasswordForm() {
       />
       <NoticeLine notice={notice} />
       <button className={btnPrimary} type="submit" disabled={busy || !current || next.length < 8}>
+        {busy && <Spinner size={15} />}
         Изменить пароль
       </button>
     </form>

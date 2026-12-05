@@ -7,6 +7,12 @@ const http = require("http");
 const crypto = require("crypto");
 const { autoUpdater } = require("electron-updater");
 
+// Ilova nomi Ritm -> Rhythm bo'ldi: eski o'rnatishdagi ma'lumotlar (%APPDATA%/Ritm) yo'qolmasin.
+{
+  const legacyDir = path.join(app.getPath("appData"), "Ritm");
+  if (fs.existsSync(legacyDir)) app.setPath("userData", legacyDir);
+}
+
 // Doimiy port: localStorage (masalan, tema) har ishga tushganda saqlanib qolishi uchun.
 // Band bo'lsa, tasodifiy bo'sh port olinadi.
 const PREFERRED_PORT = 41737;
@@ -106,7 +112,9 @@ async function startServer() {
   restoreNames();
   const dataDir = app.getPath("userData");
   fs.mkdirSync(dataDir, { recursive: true });
-  const dbPath = path.join(dataDir, "ritm.db");
+  const dbPath = path.join(dataDir, "rhythm.db");
+  const oldDbPath = path.join(dataDir, "ritm.db");
+  if (!fs.existsSync(dbPath) && fs.existsSync(oldDbPath)) fs.renameSync(oldDbPath, dbPath);
 
   // Baza jadvallarini yaratish / yangilash (prisma migrations papkasidan)
   await runNode([path.join(serverDir, "init-db.js"), dbPath, path.join(serverDir, "migrations")]);
@@ -130,7 +138,7 @@ async function startServer() {
 
   serverProcess.on("exit", (code) => {
     if (!quitting && code !== 0) {
-      dialog.showErrorBox("Ritm", `Ichki server to'xtab qoldi (kod: ${code}).`);
+      dialog.showErrorBox("Rhythm", `Ichki server to'xtab qoldi (kod: ${code}).`);
       app.quit();
     }
   });
@@ -171,7 +179,7 @@ function setupAutoUpdate() {
       defaultId: 0,
       cancelId: 1,
       title: "Yangilanish",
-      message: `Ritm ${info.version} versiyasi tayyor.`,
+      message: `Rhythm ${info.version} versiyasi tayyor.`,
       detail: "Qayta ishga tushirsangiz, yangilanish o'rnatiladi. Ma'lumotlaringiz saqlanib qoladi.",
     });
     if (response === 0) {
@@ -203,7 +211,7 @@ if (!app.requestSingleInstanceLock()) {
       createWindow(await startServer());
       setupAutoUpdate();
     } catch (err) {
-      dialog.showErrorBox("Ritm ishga tushmadi", String((err && err.message) || err));
+      dialog.showErrorBox("Rhythm ishga tushmadi", String((err && err.message) || err));
       app.quit();
     }
   });

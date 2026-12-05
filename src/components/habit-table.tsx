@@ -19,6 +19,7 @@ type Props = {
   onReset: () => void;
   onToday: () => void;
   onAdd: () => void;
+  onEdit: (habit: HabitDTO) => void;
 };
 
 const WEEKDAYS = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
@@ -157,7 +158,7 @@ export default function HabitTable(p: Props) {
                       >
                         <Icon name={habit.icon} size={16} />
                       </span>
-                      <span className="min-w-0">
+                      <span className="min-w-0 flex-1">
                         <b className="block truncate text-[12px] font-semibold tracking-[-0.01em]">
                           {habit.title}
                         </b>
@@ -165,6 +166,18 @@ export default function HabitTable(p: Props) {
                           {habit.goal}
                         </small>
                       </span>
+                      <button
+                        onClick={() => p.onEdit(habit)}
+                        aria-label={`Изменить: ${habit.title}`}
+                        title="Изменить / удалить"
+                        className={cx(
+                          tap,
+                          "grid h-6 w-6 shrink-0 place-items-center rounded-full text-label-3 hover:bg-fill hover:text-ios-blue active:scale-90",
+                          "opacity-60 group-hover/row:opacity-100 max-[800px]:opacity-100",
+                        )}
+                      >
+                        <Icon name="edit" size={13} />
+                      </button>
                     </div>
                   </th>
                   {days.map((day) => {

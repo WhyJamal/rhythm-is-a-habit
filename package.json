@@ -1,8 +1,8 @@
 {
-  "name": "ritm-habit-tracker",
-  "version": "1.0.1",
+  "name": "rhythm-habit-tracker",
+  "version": "1.0.2",
   "private": true,
-  "description": "Ritm habit tracker",
+  "description": "Rhythm habit tracker",
   "author": "Sayed",
   "main": "electron/main.js",
   "scripts": {
@@ -44,7 +44,7 @@
   },
   "build": {
     "appId": "uz.ritm.habits",
-    "productName": "Ritm",
+    "productName": "Rhythm",
     "directories": {
       "output": "dist-desktop",
       "buildResources": "assets"

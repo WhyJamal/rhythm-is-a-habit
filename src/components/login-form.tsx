@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { useState, type FormEvent } from "react";
+import Spinner from "@/components/spinner";
 import { btnPrimary, cx, field } from "@/lib/ui";
 
 export default function LoginForm() {
@@ -49,6 +50,7 @@ export default function LoginForm() {
       />
       {error && <p className="px-1 text-[13px] text-ios-red">{error}</p>}
       <button type="submit" disabled={busy} className={cx(btnPrimary, "mt-2 w-full py-3.5 text-[15px]")}>
+        {busy && <Spinner size={16} />}
         {busy ? "Входим…" : "Войти"}
       </button>
       <p className="pt-3 text-center text-[13px] text-label-2">

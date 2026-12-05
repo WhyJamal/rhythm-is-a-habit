@@ -14,10 +14,12 @@ import UserMenu from "@/components/user-menu";
 import {
   createHabit,
   createTask,
+  deleteHabit,
   deleteTask,
   getMonthChecks,
   resetDemo,
   setCheck,
+  updateHabit,
   updateTask,
 } from "@/lib/actions";
 import { fromISO, isoOf, toISO } from "@/lib/dates";
@@ -62,6 +64,7 @@ export default function TrackerApp({
   const [checks, setChecks] = useState<ChecksMap>(initialChecks);
   const [demo, setDemo] = useState(initialDemo);
   const [modal, setModal] = useState(false);
+  const [editing, setEditing] = useState<HabitDTO | null>(null);
 
   const opener = useRef<HTMLButtonElement>(null);
   const loadedMonths = useRef(new Set([monthId(month)]));
@@ -143,12 +146,36 @@ export default function TrackerApp({
 
   const closeModal = useCallback(() => {
     setModal(false);
+    setEditing(null);
     opener.current?.focus();
   }, []);
 
   const addHabit = async (values: { title: string; goal: string; icon: IconName; color: "green" | "blue" }) => {
     const habit = await createHabit(values);
     setHabits((prev) => [...prev, habit]);
+    closeModal();
+  };
+
+  const openEdit = (habit: HabitDTO) => {
+    setEditing(habit);
+    setModal(true);
+  };
+
+  const saveHabit = async (values: { title: string; goal: string; icon: IconName; color: "green" | "blue" }) => {
+    if (!editing) return addHabit(values);
+    const updated = await updateHabit(editing.id, values);
+    setHabits((prev) => prev.map((h) => (h.id === updated.id ? updated : h)));
+    closeModal();
+  };
+
+  const removeHabit = async () => {
+    if (!editing) return;
+    const id = editing.id;
+    await deleteHabit(id);
+    setHabits((prev) => prev.filter((h) => h.id !== id));
+    setChecks((prev) =>
+      Object.fromEntries(Object.entries(prev).map(([d, ids]) => [d, ids.filter((x) => x !== id)])),
+    );
     closeModal();
   };
 
@@ -313,6 +340,7 @@ export default function TrackerApp({
               onReset={resetExample}
               onToday={scrollToToday}
               onAdd={() => setModal(true)}
+              onEdit={openEdit}
             />
           </>
         )}
@@ -367,7 +395,15 @@ export default function TrackerApp({
         </footer>
       </main>
 
-      {modal && <HabitModal onClose={closeModal} onCreate={addHabit} />}
+      {modal && (
+        <HabitModal
+          key={editing?.id ?? "new"}
+          habit={editing}
+          onClose={closeModal}
+          onSave={saveHabit}
+          onDelete={editing ? removeHabit : undefined}
+        />
+      )}
     </div>
   );
 }
