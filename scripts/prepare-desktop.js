@@ -8,7 +8,7 @@ const out = path.join(root, "app-build");
 const server = path.join(out, "server");
 
 if (!fs.existsSync(path.join(standalone, "server.js"))) {
-  throw new Error('.next/standalone/server.js topilmadi. next.config.ts da output: "standalone" borligini tekshiring.');
+  throw new Error('Файл .next/standalone/server.js не найден. Проверьте, что в next.config.ts указано output: "standalone".');
 }
 
 fs.rmSync(out, { recursive: true, force: true });
@@ -38,7 +38,7 @@ const nativeInServer = path.join(server, nativeRel);
 if (!fs.existsSync(nativeInServer)) {
   const nativeInRoot = path.join(root, nativeRel);
   if (!fs.existsSync(nativeInRoot)) {
-    throw new Error("better_sqlite3.node topilmadi. `npm install` ni qayta bajaring.");
+    throw new Error("Файл better_sqlite3.node не найден. Выполните `npm install` ещё раз.");
   }
   fs.mkdirSync(path.dirname(nativeInServer), { recursive: true });
   fs.copyFileSync(nativeInRoot, nativeInServer);
@@ -72,4 +72,4 @@ fs.writeFileSync(path.join(server, "restore-names.json"), JSON.stringify(restore
 // 7) Aynan shu Node (better-sqlite3 shu versiyaga mos o'rnatilgan) — ilova bilan birga ketadi
 fs.copyFileSync(process.execPath, path.join(out, "node.exe"));
 
-console.log("app-build tayyor:", out, "| Node", process.version);
+console.log("app-build готов:", out, "| Node", process.version);
