@@ -20,7 +20,11 @@ export type IconName =
   | "user"
   | "logout";
 
-export type HabitColor = "green" | "blue";
+export const HABIT_COLORS = ["green", "blue", "red", "yellow"] as const;
+export type HabitColor = (typeof HABIT_COLORS)[number];
+
+export const toHabitColor = (v: unknown): HabitColor =>
+  (HABIT_COLORS as readonly unknown[]).includes(v) ? (v as HabitColor) : "green";
 
 export type HabitDTO = {
   id: string;

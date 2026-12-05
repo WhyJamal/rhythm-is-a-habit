@@ -1,7 +1,7 @@
 import Icon from "@/components/icon";
 import type { ChecksMap, HabitDTO } from "@/lib/types";
 import { isoOf } from "@/lib/dates";
-import { cx, glass, tap } from "@/lib/ui";
+import { cx, glass, habitPalette, tap } from "@/lib/ui";
 
 type Props = {
   habits: HabitDTO[];
@@ -136,7 +136,7 @@ export default function HabitTable(p: Props) {
 
           <tbody>
             {p.habits.map((habit) => {
-              const isBlue = habit.color === "blue";
+              const pal = habitPalette[habit.color];
               const count = days.filter((day) => (p.checks[dayIso(day)] ?? []).includes(habit.id)).length;
               return (
                 <tr key={habit.id} className="group/row h-[46px] min-[1500px]:h-[49px]">
@@ -151,9 +151,7 @@ export default function HabitTable(p: Props) {
                       <span
                         className={cx(
                           "grid h-[30px] w-[30px] shrink-0 place-items-center rounded-[10px] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]",
-                          isBlue
-                            ? "bg-linear-to-br from-[#4fa8ff] to-ios-blue"
-                            : "bg-linear-to-br from-[#5fe07f] to-ios-green",
+                          pal.icon,
                         )}
                       >
                         <Icon name={habit.icon} size={16} />
@@ -197,14 +195,10 @@ export default function HabitTable(p: Props) {
                             "group/cell relative inline-grid h-[22px] w-[22px] place-items-center rounded-[7px] border-[1.5px] align-middle max-[800px]:h-6 max-[800px]:w-6",
                             "hover:scale-110 active:scale-90",
                             checked
-                              ? isBlue
-                                ? "border-ios-blue bg-ios-blue text-white shadow-[0_3px_8px_-2px_rgba(0,122,255,0.55),inset_0_1px_0_rgba(255,255,255,0.35)]"
-                                : "border-ios-green bg-ios-green text-white shadow-[0_3px_8px_-2px_rgba(52,199,89,0.55),inset_0_1px_0_rgba(255,255,255,0.35)]"
+                              ? pal.checked
                               : cx(
                                   "border-label-3 bg-g1 shadow-[inset_0_1px_1px_rgba(255,255,255,0.9)]",
-                                  isBlue
-                                    ? "text-ios-blue hover:border-ios-blue"
-                                    : "text-ios-green hover:border-ios-green",
+                                  pal.idle,
                                 ),
                           )}
                           aria-label={`${habit.title}, ${p.formatDay(day)}: ${checked ? "снять отметку" : "выполнить"}`}
@@ -225,7 +219,7 @@ export default function HabitTable(p: Props) {
                     );
                   })}
                   <td className="border-b border-sep-2 px-4">
-                    <span className={cx("text-[11px] font-bold", isBlue ? "text-ios-blue" : "text-ios-greentext")}>
+                    <span className={cx("text-[11px] font-bold", pal.text)}>
                       {count}
                       <small className="pl-0.5 text-[9px] font-normal text-label-3">/{p.countDays}</small>
                     </span>
@@ -233,7 +227,7 @@ export default function HabitTable(p: Props) {
                       <i
                         className={cx(
                           "block h-full rounded-full transition-[width] duration-500",
-                          isBlue ? "bg-ios-blue" : "bg-ios-green",
+                          pal.bar,
                         )}
                         style={{ width: `${(count / p.countDays) * 100}%` }}
                       />

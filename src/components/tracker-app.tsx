@@ -23,7 +23,7 @@ import {
   updateTask,
 } from "@/lib/actions";
 import { fromISO, isoOf, toISO } from "@/lib/dates";
-import type { ChecksMap, HabitDTO, IconName, TaskDTO } from "@/lib/types";
+import type { ChecksMap, HabitColor, HabitDTO, IconName, TaskDTO } from "@/lib/types";
 import { appBackground, btnPrimary, cx, glass, tap } from "@/lib/ui";
 
 type Page = "Обзор" | "Привычки" | "Задачи";
@@ -150,7 +150,7 @@ export default function TrackerApp({
     opener.current?.focus();
   }, []);
 
-  const addHabit = async (values: { title: string; goal: string; icon: IconName; color: "green" | "blue" }) => {
+  const addHabit = async (values: { title: string; goal: string; icon: IconName; color: HabitColor }) => {
     const habit = await createHabit(values);
     setHabits((prev) => [...prev, habit]);
     closeModal();
@@ -161,7 +161,7 @@ export default function TrackerApp({
     setModal(true);
   };
 
-  const saveHabit = async (values: { title: string; goal: string; icon: IconName; color: "green" | "blue" }) => {
+  const saveHabit = async (values: { title: string; goal: string; icon: IconName; color: HabitColor }) => {
     if (!editing) return addHabit(values);
     const updated = await updateHabit(editing.id, values);
     setHabits((prev) => prev.map((h) => (h.id === updated.id ? updated : h)));

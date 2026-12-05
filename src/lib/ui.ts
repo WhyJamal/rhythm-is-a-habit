@@ -39,3 +39,47 @@ export const field =
 export const appBackground =
   "bg-[radial-gradient(ellipse_at_2%_8%,rgba(52,199,89,0.2),transparent_40%),radial-gradient(ellipse_at_90%_15%,rgba(0,122,255,0.2),transparent_40%),linear-gradient(125deg,#f2f6f4_0%,#f4f6fa_55%,#eef3fb_100%)] " +
   "dark:bg-[radial-gradient(ellipse_at_2%_8%,rgba(48,209,88,0.14),transparent_40%),radial-gradient(ellipse_at_90%_15%,rgba(10,132,255,0.18),transparent_40%),linear-gradient(125deg,#07070d_0%,#0c0c18_55%,#090f1d_100%)]";
+
+/** Odat ranglari. Tailwind klasslari to'liq yozilgan bo'lishi shart (dinamik yig'ilmaydi). */
+export const habitPalette = {
+  green: {
+    icon: "bg-linear-to-br from-[#5fe07f] to-ios-green",
+    checked:
+      "border-ios-green bg-ios-green text-white shadow-[0_3px_8px_-2px_rgba(52,199,89,0.55),inset_0_1px_0_rgba(255,255,255,0.35)]",
+    idle: "text-ios-green hover:border-ios-green",
+    text: "text-ios-greentext",
+    bar: "bg-ios-green",
+    swatch: "bg-ios-green outline-ios-green",
+    name: "Зелёный",
+  },
+  blue: {
+    icon: "bg-linear-to-br from-[#4fa8ff] to-ios-blue",
+    checked:
+      "border-ios-blue bg-ios-blue text-white shadow-[0_3px_8px_-2px_rgba(0,122,255,0.55),inset_0_1px_0_rgba(255,255,255,0.35)]",
+    idle: "text-ios-blue hover:border-ios-blue",
+    text: "text-ios-blue",
+    bar: "bg-ios-blue",
+    swatch: "bg-ios-blue outline-ios-blue",
+    name: "Синий",
+  },
+  red: {
+    icon: "bg-linear-to-br from-[#ff6b61] to-ios-red",
+    checked:
+      "border-ios-red bg-ios-red text-white shadow-[0_3px_8px_-2px_rgba(255,59,48,0.55),inset_0_1px_0_rgba(255,255,255,0.35)]",
+    idle: "text-ios-red hover:border-ios-red",
+    text: "text-ios-red",
+    bar: "bg-ios-red",
+    swatch: "bg-ios-red outline-ios-red",
+    name: "Красный",
+  },
+  yellow: {
+    icon: "bg-linear-to-br from-[#ffdf5e] to-ios-yellow",
+    checked:
+      "border-ios-yellow bg-ios-yellow text-white shadow-[0_3px_8px_-2px_rgba(255,204,0,0.6),inset_0_1px_0_rgba(255,255,255,0.45)]",
+    idle: "text-ios-yellow hover:border-ios-yellow",
+    text: "text-ios-yellowtext",
+    bar: "bg-ios-yellow",
+    swatch: "bg-ios-yellow outline-ios-yellow",
+    name: "Жёлтый",
+  },
+} as const;

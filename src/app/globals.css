@@ -11,6 +11,8 @@
   --color-ios-indigo: #5856d6;
   --color-ios-red: #ff3b30;
   --color-ios-orange: #ff9500;
+  --color-ios-yellow: #ffcc00;
+  --color-ios-yellowtext: #946c00;
   --color-ios-greentext: #248a3d;
 
   --color-page: #f2f2f7;
@@ -60,6 +62,9 @@
     --color-ios-blue: #0a84ff;
     --color-ios-green: #30d158;
     --color-ios-greentext: #30d158;
+    --color-ios-red: #ff453a;
+    --color-ios-yellow: #ffd60a;
+    --color-ios-yellowtext: #ffd60a;
 
     --color-page: #07070d;
     --color-ink: #f5f5f7;

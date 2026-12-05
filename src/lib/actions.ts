@@ -6,6 +6,7 @@ import { ISO_DATE, monthRange } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
 import {
   HABIT_ICONS,
+  toHabitColor,
   type ChecksMap,
   type HabitColor,
   type HabitDTO,
@@ -61,7 +62,7 @@ export async function createHabit(input: {
   const goal = input.goal.trim().slice(0, 35);
   if (!title) throw new Error("EMPTY_TITLE");
   const icon = (HABIT_ICONS as readonly string[]).includes(input.icon) ? input.icon : "sun";
-  const color: HabitColor = input.color === "blue" ? "blue" : "green";
+  const color: HabitColor = toHabitColor(input.color);
 
   const position = await prisma.habit.count({ where: { userId } });
   const habit = await prisma.habit.create({ data: { userId, title, goal, icon, color, position } });
@@ -73,7 +74,7 @@ function cleanHabit(input: { title: string; goal: string; icon: IconName; color:
   const goal = input.goal.trim().slice(0, 35);
   if (!title) throw new Error("EMPTY_TITLE");
   const icon = (HABIT_ICONS as readonly string[]).includes(input.icon) ? input.icon : "sun";
-  const color: HabitColor = input.color === "blue" ? "blue" : "green";
+  const color: HabitColor = toHabitColor(input.color);
   return { title, goal, icon: icon as IconName, color };
 }
 

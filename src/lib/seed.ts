@@ -1,5 +1,4 @@
 import type { Prisma } from "@/generated/prisma/client";
-import { isoOf } from "@/lib/dates";
 
 const DEFAULT_HABITS = [
   { title: "Ранний подъём", goal: "до 07:00", icon: "sun", color: "green" },
@@ -19,25 +18,11 @@ const DEFAULT_TASKS = [
   { title: "Спланировать неделю", done: true, priority: false },
 ];
 
-/** Yangi foydalanuvchiga boshlang'ich odatlar, vazifalar va namunaviy belgilarni yozadi. */
-export async function seedNewUser(tx: Prisma.TransactionClient, userId: string, now: Date) {
-  const habits = [];
+/** Yangi foydalanuvchiga boshlang'ich odatlar va vazifalarni yozadi (belgilarsiz, hammasi 0 dan). */
+export async function seedNewUser(tx: Prisma.TransactionClient, userId: string) {
   for (const [position, h] of DEFAULT_HABITS.entries()) {
-    habits.push(await tx.habit.create({ data: { ...h, userId, position } }));
+    await tx.habit.create({ data: { ...h, userId, position } });
   }
 
   await tx.task.createMany({ data: DEFAULT_TASKS.map((t) => ({ ...t, userId })) });
-
-  const year = now.getFullYear();
-  const month = now.getMonth();
-  const today = now.getDate();
-  const checks: { habitId: string; date: string }[] = [];
-  for (let day = 1; day <= today; day++) {
-    habits.forEach((habit, index) => {
-      if ((day * 7 + (index + 1) * 3) % 13 < (day === today ? 5 : 9)) {
-        checks.push({ habitId: habit.id, date: isoOf(year, month, day) });
-      }
-    });
-  }
-  if (checks.length) await tx.habitCheck.createMany({ data: checks });
 }

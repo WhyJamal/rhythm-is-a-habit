@@ -29,8 +29,8 @@ export async function POST(req: Request) {
   const passwordHash = await bcrypt.hash(password, 12);
   try {
     await prisma.$transaction(async (tx) => {
-      const user = await tx.user.create({ data: { name, email, passwordHash } });
-      await seedNewUser(tx, user.id, new Date());
+      const user = await tx.user.create({ data: { name, email, passwordHash, demo: false } });
+      await seedNewUser(tx, user.id);
     });
   } catch {
     return NextResponse.json({ error: "Не удалось создать аккаунт" }, { status: 500 });

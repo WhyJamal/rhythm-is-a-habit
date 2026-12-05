@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Icon from "@/components/icon";
 import Spinner from "@/components/spinner";
-import type { HabitColor, HabitDTO, IconName } from "@/lib/types";
-import { btnPrimary, btnSecondary, cx, field, glassStrong, tap } from "@/lib/ui";
+import { HABIT_COLORS, type HabitColor, type HabitDTO, type IconName } from "@/lib/types";
+import { btnPrimary, btnSecondary, cx, field, glassStrong, habitPalette, tap } from "@/lib/ui";
 
 const iconChoices: { icon: IconName; label: string }[] = [
   { icon: "sun", label: "Солнце" },
@@ -158,12 +158,9 @@ export default function HabitModal({ habit, onClose, onSave, onDelete }: Props) 
           </div>
           <div className={label}>Цвет</div>
           <div className="flex gap-3 py-2.5">
-            {(
-              [
-                ["green", "Зелёный", "bg-ios-green outline-ios-green"],
-                ["blue", "Синий", "bg-ios-blue outline-ios-blue"],
-              ] as const
-            ).map(([value, name, cls]) => (
+            {HABIT_COLORS.map((value) => {
+              const { name, swatch: cls } = habitPalette[value];
+              return (
               <button
                 type="button"
                 key={value}
@@ -179,7 +176,8 @@ export default function HabitModal({ habit, onClose, onSave, onDelete }: Props) 
               >
                 {color === value && <Icon name="check" size={17} />}
               </button>
-            ))}
+              );
+            })}
           </div>
           <button className={cx(btnPrimary, "mt-5 w-full py-3.5 text-[15px]")} type="submit" disabled={busy || !title.trim()}>
             {busy && !confirmDelete ? <Spinner size={16} /> : <Icon name={editing ? "check" : "plus"} size={16} />}

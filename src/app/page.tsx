@@ -3,7 +3,7 @@ import TrackerApp from "@/components/tracker-app";
 import { auth } from "@/lib/auth";
 import { monthRange, toISO } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
-import type { ChecksMap, HabitDTO, IconName, TaskDTO } from "@/lib/types";
+import { toHabitColor, type ChecksMap, type HabitDTO, type IconName, type TaskDTO } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +35,7 @@ export default async function HomePage() {
     title: h.title,
     goal: h.goal,
     icon: h.icon as IconName,
-    color: h.color === "blue" ? "blue" : "green",
+    color: toHabitColor(h.color),
   }));
   const taskDTOs: TaskDTO[] = tasks.map((t) => ({
     id: t.id,
