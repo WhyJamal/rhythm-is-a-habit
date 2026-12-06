@@ -25,7 +25,7 @@ const valueNote =
 export default function SummaryCards({ habitsCount, total, percent, perfectDays }: Props) {
   return (
     <section
-      className="mb-5 grid grid-cols-4 gap-3.5 max-[640px]:grid-cols-2 max-[800px]:gap-2.5"
+      className="grid grid-cols-4 gap-3.5 max-[640px]:grid-cols-2 max-[800px]:gap-2.5 mt-5"
       aria-label="Сводка за месяц"
     >
       <article className={card}>

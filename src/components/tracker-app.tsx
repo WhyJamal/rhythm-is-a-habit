@@ -131,8 +131,8 @@ export default function TrackerApp({
   const percent =
     habits.length && elapsed
       ? Math.round(
-          (dailyCounts.slice(0, elapsed).reduce((a, b) => a + b, 0) / (habits.length * elapsed)) * 100,
-        )
+        (dailyCounts.slice(0, elapsed).reduce((a, b) => a + b, 0) / (habits.length * elapsed)) * 100,
+      )
       : 0;
   const perfectDays = dailyCounts.filter((c) => c === habits.length && c > 0).length;
   const pendingTasks = tasks.filter((t) => !t.done).length;
@@ -337,32 +337,24 @@ export default function TrackerApp({
         </div>
 
         {page !== "Задачи" && (
-          <>
-            <SummaryCards
-              habitsCount={habits.length}
-              total={total}
-              percent={percent}
-              perfectDays={perfectDays}
-            />
-            <HabitTable
-              habits={habits}
-              checks={checks}
-              year={year}
-              month0={month0}
-              countDays={countDays}
-              selectedToday={selectedToday}
-              dailyCounts={dailyCounts}
-              total={total}
-              demo={demo}
-              daysLabel={daysLabel}
-              formatDay={formatDay}
-              onToggle={toggleCheck}
-              onReset={resetExample}
-              onToday={scrollToToday}
-              onAdd={() => setModal(true)}
-              onEdit={openEdit}
-            />
-          </>
+          <HabitTable
+            habits={habits}
+            checks={checks}
+            year={year}
+            month0={month0}
+            countDays={countDays}
+            selectedToday={selectedToday}
+            dailyCounts={dailyCounts}
+            total={total}
+            demo={demo}
+            daysLabel={daysLabel}
+            formatDay={formatDay}
+            onToggle={toggleCheck}
+            onReset={resetExample}
+            onToday={scrollToToday}
+            onAdd={() => setModal(true)}
+            onEdit={openEdit}
+          />
         )}
 
         <div
@@ -398,6 +390,15 @@ export default function TrackerApp({
             />
           )}
         </div>
+
+        {page !== "Задачи" && (
+          <SummaryCards
+            habitsCount={habits.length}
+            total={total}
+            percent={percent}
+            perfectDays={perfectDays}
+          />
+        )}
 
         <footer className="flex items-center gap-4 px-1 pb-5 pt-[22px] text-[11px] text-label-2 max-[520px]:text-[10px]">
           <span className="flex items-center gap-[7px]">
