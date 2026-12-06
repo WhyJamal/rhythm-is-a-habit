@@ -35,6 +35,7 @@ type Props = {
   initialChecks: ChecksMap;
   initialDemo: boolean;
   initialToday: string;
+  initialTab?: string;
 };
 
 const NAV: { name: Page; icon: IconName }[] = [
@@ -42,6 +43,15 @@ const NAV: { name: Page; icon: IconName }[] = [
   { name: "Привычки", icon: "calendar" },
   { name: "Задачи", icon: "list" },
 ];
+
+const TAB_SLUG: Record<Page, string> = {
+  "Обзор": "overview",
+  "Привычки": "habits",
+  "Задачи": "tasks",
+};
+
+const pageFromTab = (tab?: string): Page =>
+  (Object.keys(TAB_SLUG) as Page[]).find((p) => TAB_SLUG[p] === tab) ?? "Обзор";
 
 const monthId = (d: Date) => `${d.getFullYear()}-${d.getMonth()}`;
 
@@ -52,13 +62,14 @@ export default function TrackerApp({
   initialChecks,
   initialDemo,
   initialToday,
+  initialTab,
 }: Props) {
   const [today, setToday] = useState(() => fromISO(initialToday));
   const [month, setMonth] = useState(() => {
     const t = fromISO(initialToday);
     return new Date(t.getFullYear(), t.getMonth(), 1);
   });
-  const [page, setPage] = useState<Page>("Обзор");
+  const [page, setPage] = useState<Page>(() => pageFromTab(initialTab));
   const [habits, setHabits] = useState(initialHabits);
   const [tasks, setTasks] = useState(initialTasks);
   const [checks, setChecks] = useState<ChecksMap>(initialChecks);
@@ -127,6 +138,14 @@ export default function TrackerApp({
   const pendingTasks = tasks.filter((t) => !t.done).length;
 
   const changeMonth = (amount: number) => setMonth(new Date(year, month0 + amount, 1));
+
+  const selectPage = (next: Page) => {
+    setPage(next);
+    const url = new URL(window.location.href);
+    if (next === "Обзор") url.searchParams.delete("tab");
+    else url.searchParams.set("tab", TAB_SLUG[next]);
+    window.history.replaceState(null, "", url);
+  };
 
   /* ---- Odatlar ---- */
 
@@ -231,7 +250,7 @@ export default function TrackerApp({
       >
         <button
           className={cx(tap, "rounded-xl active:scale-95")}
-          onClick={() => setPage("Обзор")}
+          onClick={() => selectPage("Обзор")}
           aria-label="Ритм — обзор"
         >
           <Brand />
@@ -244,7 +263,7 @@ export default function TrackerApp({
           {NAV.map((item) => (
             <button
               key={item.name}
-              onClick={() => setPage(item.name)}
+              onClick={() => selectPage(item.name)}
               className={cx(
                 tap,
                 "flex items-center justify-center gap-1.5 rounded-[11px] px-[18px] py-2 text-[12px] font-semibold max-[800px]:px-3 max-[520px]:gap-1 max-[520px]:px-2.5 max-[520px]:text-[11px]",
@@ -389,7 +408,7 @@ export default function TrackerApp({
             className={cx(tap, "ml-[7px] flex items-center gap-[7px] hover:text-ios-blue")}
             onClick={() => {
               setMonth(todayMonth);
-              setPage("Обзор");
+              selectPage("Обзор");
             }}
           >
             {today.getFullYear()}
@@ -410,7 +429,7 @@ export default function TrackerApp({
               <button
                 key={item.name}
                 onClick={() => {
-                  setPage(item.name);
+                  selectPage(item.name);
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
                 aria-current={active ? "page" : undefined}

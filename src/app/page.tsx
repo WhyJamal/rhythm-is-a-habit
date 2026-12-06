@@ -7,7 +7,8 @@ import { toHabitColor, type ChecksMap, type HabitDTO, type IconName, type TaskDT
 
 export const dynamic = "force-dynamic";
 
-export default async function HomePage() {
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  const { tab } = await searchParams;
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
   const userId = session.user.id;
@@ -53,6 +54,7 @@ export default async function HomePage() {
       initialChecks={initialChecks}
       initialDemo={user.demo}
       initialToday={toISO(now)}
+      initialTab={tab}
     />
   );
 }
