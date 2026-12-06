@@ -1,6 +1,6 @@
 {
   "name": "rhythm-habit-tracker",
-  "version": "1.0.9",
+  "version": "2.0.0",
   "private": true,
   "description": "Rhythm habit tracker",
   "author": "Sayed",
@@ -12,30 +12,30 @@
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
-    "desktop:prepare": "npm run build && node scripts/prepare-desktop.js",
-    "desktop:dev": "npm run desktop:prepare && electron .",
-    "desktop:dist": "npm run desktop:prepare && electron-builder --win nsis",
-    "desktop:publish": "npm run desktop:prepare && electron-builder --win nsis --publish always"
+    "desktop:dev": "electron .",
+    "desktop:dist": "electron-builder --win nsis",
+    "desktop:publish": "electron-builder --win nsis --publish always",
+    "db:deploy": "prisma migrate deploy"
   },
   "dependencies": {
     "electron-updater": "^6.8.11"
   },
   "devDependencies": {
     "@fontsource-variable/inter": "^5.3.0",
-    "@prisma/adapter-better-sqlite3": "^7.10.1",
+    "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@tailwindcss/postcss": "^4.1.0",
-    "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^22.0.0",
+    "@types/pg": "^8.15.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "bcryptjs": "^3.0.3",
-    "better-sqlite3": "^12.2.0",
     "dotenv": "^17.2.0",
     "electron": "^45.6.1",
     "electron-builder": "^26.18.0",
     "next": "^16.5.0",
     "next-auth": "^4.24.15",
+    "pg": "^8.16.0",
     "prisma": "^7.10.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
@@ -53,17 +53,13 @@
       "electron/**/*",
       "package.json"
     ],
-    "extraResources": [
+    "publish": [
       {
-        "from": "app-build/server",
-        "to": "server"
-      },
-      {
-        "from": "app-build/node.exe",
-        "to": "node.exe"
+        "provider": "github",
+        "owner": "WhyJamal",
+        "repo": "rhythm-is-a-habit"
       }
     ],
-    "publish": [{ "provider": "github", "owner": "WhyJamal", "repo": "rhythm-is-a-habit" }],
     "win": {
       "target": "nsis",
       "icon": "assets/icon.png"

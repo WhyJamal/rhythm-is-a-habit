@@ -1,13 +1,26 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/inter";
 import "./globals.css";
+import PwaRegister from "@/components/pwa-register";
 
 export const metadata: Metadata = {
   title: "Ритм — привычки и задачи",
   description: "Минималистичный трекер привычек и задач",
+  applicationName: "Rhythm",
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: "/icons/apple-touch-icon.png",
+  },
+  appleWebApp: { capable: true, title: "Rhythm", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f2f2f7" },
     { media: "(prefers-color-scheme: dark)", color: "#07070d" },
@@ -24,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-dvh bg-page font-sans text-[13px] text-ink antialiased selection:bg-ios-blue/20">
         {children}
+        <PwaRegister />
       </body>
     </html>
   );

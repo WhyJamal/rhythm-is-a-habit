@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Rhythm</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --page: #f2f2f7;
+    --ink: #1c1c1e;
+    --label-2: rgba(60, 60, 67, 0.6);
+    --card-from: rgba(255, 255, 255, 0.85);
+    --card-to: rgba(255, 255, 255, 0.55);
+    --edge: rgba(255, 255, 255, 0.8);
+    --shadow: 0 30px 70px -24px rgba(30, 50, 110, 0.35), inset 1px 1px 0 rgba(255, 255, 255, 0.95);
+    --fill: rgba(120, 120, 128, 0.12);
+    --blue: #007aff;
+    --bg:
+      radial-gradient(ellipse at 2% 8%, rgba(52, 199, 89, 0.2), transparent 40%),
+      radial-gradient(ellipse at 90% 15%, rgba(0, 122, 255, 0.2), transparent 40%),
+      linear-gradient(125deg, #f2f6f4 0%, #f4f6fa 55%, #eef3fb 100%);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #07070d;
+      --ink: #f5f5f7;
+      --label-2: rgba(235, 235, 245, 0.62);
+      --card-from: rgba(255, 255, 255, 0.14);
+      --card-to: rgba(255, 255, 255, 0.05);
+      --edge: rgba(255, 255, 255, 0.14);
+      --shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8), inset 1px 1px 0 rgba(255, 255, 255, 0.28);
+      --fill: rgba(120, 120, 128, 0.3);
+      --blue: #0a84ff;
+      --bg:
+        radial-gradient(ellipse at 2% 8%, rgba(48, 209, 88, 0.14), transparent 40%),
+        radial-gradient(ellipse at 90% 15%, rgba(10, 132, 255, 0.18), transparent 40%),
+        linear-gradient(125deg, #07070d 0%, #0c0c18 55%, #090f1d 100%);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: var(--bg), var(--page);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  .card {
+    width: 100%;
+    max-width: 340px;
+    padding: 36px 28px 26px;
+    text-align: center;
+    border-radius: 32px;
+    border: 1px solid var(--edge);
+    background: linear-gradient(135deg, var(--card-from), var(--card-to));
+    backdrop-filter: blur(40px) saturate(1.8);
+    -webkit-backdrop-filter: blur(40px) saturate(1.8);
+    box-shadow: var(--shadow);
+    animation: appear 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  .icon {
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 20px;
+    display: grid;
+    place-items: center;
+    border-radius: 22px;
+    background: linear-gradient(160deg, #ffb340, #ff9500);
+    box-shadow: 0 10px 22px -8px rgba(255, 149, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+  .icon svg { width: 40px; height: 40px; }
+  h1 {
+    margin: 0 0 8px;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--label-2);
+  }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 24px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--blue);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .spinner {
+    position: relative;
+    width: 16px;
+    height: 16px;
+  }
+  .spinner i {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 2px;
+    height: 4.5px;
+    margin-left: -1px;
+    border-radius: 2px;
+    background: currentColor;
+    transform-origin: 1px 8px;
+    animation: spoke 1s linear infinite;
+  }
+  @keyframes spoke { from { opacity: 1; } to { opacity: 0.15; } }
+  @keyframes appear {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12.55a11 11 0 0 1 5.17-2.39" />
+        <path d="M2 8.82a15 15 0 0 1 4.17-2.65" />
+        <path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76" />
+        <path d="M16.85 11.25a10 10 0 0 1 2.22 1.68" />
+        <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+        <path d="M12 20h.01" />
+        <path d="m2 2 20 20" />
+      </svg>
+    </div>
+    <h1>Нет подключения</h1>
+    <p>Проверьте интернет. Rhythm откроется автоматически, как только соединение восстановится.</p>
+    <div class="status">
+      <span class="spinner" aria-hidden="true">
+        <i style="transform: rotate(0deg); animation-delay: -1s"></i>
+        <i style="transform: rotate(45deg); animation-delay: -0.875s"></i>
+        <i style="transform: rotate(90deg); animation-delay: -0.75s"></i>
+        <i style="transform: rotate(135deg); animation-delay: -0.625s"></i>
+        <i style="transform: rotate(180deg); animation-delay: -0.5s"></i>
+        <i style="transform: rotate(225deg); animation-delay: -0.375s"></i>
+        <i style="transform: rotate(270deg); animation-delay: -0.25s"></i>
+        <i style="transform: rotate(315deg); animation-delay: -0.125s"></i>
+      </span>
+      Повторное подключение…
+    </div>
+  </main>
+</body>
+</html>
