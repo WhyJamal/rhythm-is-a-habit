@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import Ambient from "@/components/ambient";
+import BackgroundPicker from "@/components/background-picker";
 import Icon from "@/components/icon";
 import { NameForm, PasswordForm, SignOutButton } from "@/components/profile-forms";
 import { auth } from "@/lib/auth";
@@ -66,6 +67,11 @@ export default async function ProfilePage() {
         <section className={card}>
           <h2 className="mb-4 text-[16px] font-bold tracking-[-0.02em]">Профиль</h2>
           <NameForm initialName={user.name} />
+        </section>
+
+        <section className={card}>
+          <h2 className="mb-4 text-[16px] font-bold tracking-[-0.02em]">Фон</h2>
+          <BackgroundPicker />
         </section>
 
         <section className={card}>

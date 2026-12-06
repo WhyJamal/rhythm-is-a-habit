@@ -36,9 +36,8 @@ export const field =
   "placeholder:text-label-3 shadow-[inset_0_1px_3px_rgba(0,0,0,0.08)] outline-none transition " +
   "focus:border-ios-blue/60 focus:bg-g3 focus:ring-4 focus:ring-ios-blue/15";
 
-export const appBackground =
-  "bg-[radial-gradient(ellipse_at_2%_8%,rgba(52,199,89,0.2),transparent_40%),radial-gradient(ellipse_at_90%_15%,rgba(0,122,255,0.2),transparent_40%),linear-gradient(125deg,#f2f6f4_0%,#f4f6fa_55%,#eef3fb_100%)] " +
-  "dark:bg-[radial-gradient(ellipse_at_2%_8%,rgba(48,209,88,0.14),transparent_40%),radial-gradient(ellipse_at_90%_15%,rgba(10,132,255,0.18),transparent_40%),linear-gradient(125deg,#07070d_0%,#0c0c18_55%,#090f1d_100%)]";
+/** Orqa fon: ko'rinishi globals.css dagi .app-bg va <html data-bg> orqali boshqariladi (foydalanuvchi profilda tanlaydi). */
+export const appBackground = "app-bg";
 
 /** Odat ranglari. Tailwind klasslari to'liq yozilgan bo'lishi shart (dinamik yig'ilmaydi). */
 export const habitPalette = {

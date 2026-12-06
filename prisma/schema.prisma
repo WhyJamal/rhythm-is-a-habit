@@ -49,6 +49,7 @@ model Task {
   title     String
   done      Boolean  @default(false)
   priority  Boolean  @default(false)
+  dueDate   String?
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 

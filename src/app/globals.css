@@ -125,3 +125,34 @@
     }
   }
 }
+
+/* ---------- Orqa fon variantlari (profilda tanlanadi, <html data-bg="..."> orqali) ---------- */
+:root {
+  --bgv-classic:
+    radial-gradient(ellipse at 2% 8%, rgba(52, 199, 89, 0.2), transparent 40%),
+    radial-gradient(ellipse at 90% 15%, rgba(0, 122, 255, 0.2), transparent 40%),
+    linear-gradient(125deg, #f2f6f4 0%, #f4f6fa 55%, #eef3fb 100%);
+  --bgv-simple: #f2f2f7;
+  --bgv-plain: #ffffff;
+}
+.dark {
+  --bgv-classic:
+    radial-gradient(ellipse at 2% 8%, rgba(48, 209, 88, 0.14), transparent 40%),
+    radial-gradient(ellipse at 90% 15%, rgba(10, 132, 255, 0.18), transparent 40%),
+    linear-gradient(125deg, #07070d 0%, #0c0c18 55%, #090f1d 100%);
+  --bgv-simple: #0b0b0f;
+  --bgv-plain: #000000;
+}
+.app-bg {
+  background: var(--bgv-classic);
+}
+html[data-bg="simple"] .app-bg {
+  background: var(--bgv-simple);
+}
+html[data-bg="plain"] .app-bg {
+  background: var(--bgv-plain);
+}
+html[data-bg="simple"] .ambient,
+html[data-bg="plain"] .ambient {
+  display: none;
+}

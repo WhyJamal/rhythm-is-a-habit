@@ -2,7 +2,7 @@
 
 import bcrypt from "bcryptjs";
 import { auth } from "@/lib/auth";
-import { ISO_DATE, monthRange } from "@/lib/dates";
+import { fromISO, ISO_DATE, monthRange } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
 import {
   HABIT_ICONS,
@@ -110,14 +110,27 @@ export async function createTask(title: string): Promise<TaskDTO> {
   const clean = title.trim().slice(0, 100);
   if (!clean) throw new Error("EMPTY_TITLE");
   const task = await prisma.task.create({ data: { userId, title: clean } });
-  return { id: task.id, title: task.title, done: task.done, priority: task.priority };
+  return { id: task.id, title: task.title, done: task.done, priority: task.priority, dueDate: task.dueDate };
 }
 
-export async function updateTask(id: string, patch: { done?: boolean; priority?: boolean }) {
+export async function updateTask(
+  id: string,
+  patch: { done?: boolean; priority?: boolean; title?: string; dueDate?: string | null },
+) {
   const userId = await requireUserId();
-  const data: { done?: boolean; priority?: boolean } = {};
+  const data: { done?: boolean; priority?: boolean; title?: string; dueDate?: string | null } = {};
   if (typeof patch.done === "boolean") data.done = patch.done;
   if (typeof patch.priority === "boolean") data.priority = patch.priority;
+  if (typeof patch.title === "string") {
+    const title = patch.title.trim().slice(0, 100);
+    if (!title) throw new Error("EMPTY_TITLE");
+    data.title = title;
+  }
+  if (patch.dueDate === null) data.dueDate = null;
+  else if (typeof patch.dueDate === "string") {
+    if (!ISO_DATE.test(patch.dueDate) || Number.isNaN(fromISO(patch.dueDate).getTime())) throw new Error("BAD_DATE");
+    data.dueDate = patch.dueDate;
+  }
   await prisma.task.updateMany({ where: { id, userId }, data });
 }
 

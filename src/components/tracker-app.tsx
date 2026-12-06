@@ -65,6 +65,7 @@ export default function TrackerApp({
   const [demo, setDemo] = useState(initialDemo);
   const [modal, setModal] = useState(false);
   const [editing, setEditing] = useState<HabitDTO | null>(null);
+  const [taskEditing, setTaskEditing] = useState(false);
 
   const opener = useRef<HTMLButtonElement>(null);
   const loadedMonths = useRef(new Set([monthId(month)]));
@@ -201,7 +202,7 @@ export default function TrackerApp({
     setTasks((prev) => [...prev, task]);
   };
 
-  const patchTask = (id: string, patch: Partial<Pick<TaskDTO, "done" | "priority">>) => {
+  const patchTask = (id: string, patch: Partial<Pick<TaskDTO, "done" | "priority" | "title" | "dueDate">>) => {
     const snapshot = tasks;
     setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, ...patch } : t)));
     updateTask(id, patch).catch(() => setTasks(snapshot));
@@ -372,6 +373,8 @@ export default function TrackerApp({
               onAdd={addTask}
               onToggle={(id) => patchTask(id, { done: !tasks.find((t) => t.id === id)?.done })}
               onPriority={(id) => patchTask(id, { priority: !tasks.find((t) => t.id === id)?.priority })}
+              onEdit={patchTask}
+              onEditingChange={setTaskEditing}
               onDelete={removeTask}
             />
           )}
@@ -394,6 +397,13 @@ export default function TrackerApp({
           </button>
         </footer>
       </main>
+
+      {taskEditing && (
+        <div
+          aria-hidden
+          className="fixed inset-0 z-[45] animate-appear bg-black/25 backdrop-blur-[3px] dark:bg-black/50"
+        />
+      )}
 
       {modal && (
         <HabitModal

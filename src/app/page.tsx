@@ -42,6 +42,7 @@ export default async function HomePage() {
     title: t.title,
     done: t.done,
     priority: t.priority,
+    dueDate: t.dueDate,
   }));
 
   return (

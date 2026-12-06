@@ -1,7 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Icon from "@/components/icon";
+import TaskEditor from "@/components/task-editor";
+import { formatDue, isOverdue } from "@/lib/due";
 import type { TaskDTO } from "@/lib/types";
 import { cx, glass, tap } from "@/lib/ui";
 
@@ -13,13 +15,25 @@ type Props = {
   onAdd: (title: string) => Promise<void>;
   onToggle: (id: string) => void;
   onPriority: (id: string) => void;
+  onEdit: (id: string, patch: Partial<Pick<TaskDTO, "title" | "priority" | "dueDate">>) => void;
   onDelete: (id: string) => void;
+  onEditingChange?: (editing: boolean) => void;
 };
 
-export default function TasksPanel({ tasks, expanded, onAdd, onToggle, onPriority, onDelete }: Props) {
+export default function TasksPanel({ tasks, expanded, onAdd, onToggle, onPriority, onEdit, onDelete, onEditingChange }: Props) {
   const [filter, setFilter] = useState<Filter>("Все");
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const editing = editingId !== null && tasks.some((t) => t.id === editingId);
+
+  useEffect(() => {
+    onEditingChange?.(editing);
+    return () => onEditingChange?.(false);
+  }, [editing, onEditingChange]);
+
+  // Tahrirlash paytida qolgan hamma narsa xiralashadi
+  const dim = editing ? "pointer-events-none opacity-40 transition-opacity" : "transition-opacity";
 
   const completed = tasks.filter((t) => t.done).length;
   const visible = tasks.filter((t) => filter === "Все" || (filter === "Активные" ? !t.done : t.done));
@@ -38,8 +52,8 @@ export default function TasksPanel({ tasks, expanded, onAdd, onToggle, onPriorit
   };
 
   return (
-    <section className={cx(glass, "min-w-0 overflow-hidden rounded-[32px]")}>
-      <div className="flex items-center justify-between gap-3 px-5 pb-3 pt-5 max-[520px]:px-4">
+    <section className={cx(glass, "min-w-0 overflow-hidden rounded-[32px]", editing && "relative z-50")}>
+      <div className={cx("flex items-center justify-between gap-3 px-5 pb-3 pt-5 max-[520px]:px-4", dim)}>
         <div className="flex min-w-0 items-center gap-2">
           <Icon name="list" size={17} className="text-ios-blue" />
           <h2 className="whitespace-nowrap text-[15px] font-bold tracking-[-0.02em]">Задачи</h2>
@@ -54,7 +68,7 @@ export default function TasksPanel({ tasks, expanded, onAdd, onToggle, onPriorit
         </span>
       </div>
 
-      <div className="flex items-center gap-1 px-5 pb-2.5 max-[520px]:px-4">
+      <div className={cx("flex items-center gap-1 px-5 pb-2.5 max-[520px]:px-4", dim)}>
         {(["Все", "Активные", "Готово"] as const).map((f) => (
           <button
             key={f}
@@ -84,11 +98,22 @@ export default function TasksPanel({ tasks, expanded, onAdd, onToggle, onPriorit
             : "max-h-[230px] min-h-[148px] min-[1500px]:min-h-[160px] max-[800px]:max-h-[240px]",
         )}
       >
-        {visible.map((task) => (
+        {visible.map((task) =>
+          task.id === editingId ? (
+            <TaskEditor
+              key={task.id}
+              task={task}
+              expanded={expanded}
+              onSave={(patch) => onEdit(task.id, patch)}
+              onDelete={() => onDelete(task.id)}
+              onClose={() => setEditingId(null)}
+            />
+          ) : (
           <div
             key={task.id}
             className={cx(
               "group/task flex items-center gap-2.5 border-b border-sep-2 last:border-0",
+              dim,
               expanded ? "min-h-[56px]" : "min-h-[40px]",
             )}
           >
@@ -110,15 +135,43 @@ export default function TasksPanel({ tasks, expanded, onAdd, onToggle, onPriorit
                 className={cx("stroke-[2.6] transition duration-200", task.done ? "scale-100 opacity-100" : "scale-50 opacity-0")}
               />
             </button>
-            <span
+            <button
+              type="button"
+              onClick={() => setEditingId(task.id)}
+              title="Изменить"
+              aria-label={`Изменить: ${task.title}`}
               className={cx(
-                "flex-1 break-words py-2 leading-[1.5]",
+                tap,
+                "min-w-0 flex-1 break-words py-2 text-left leading-[1.5]",
                 expanded ? "text-[15px]" : "text-[13px] max-[800px]:text-[13px]",
                 task.done ? "text-label-3 line-through" : "text-ink",
               )}
             >
               {task.title}
-            </span>
+              {task.dueDate && (
+                <small
+                  className={cx(
+                    "mt-px flex items-center gap-1 text-[10px] font-medium no-underline",
+                    !task.done && isOverdue(task.dueDate) ? "text-ios-red" : "text-label-2",
+                  )}
+                >
+                  <Icon name="calendar" size={10} />
+                  {formatDue(task.dueDate)}
+                </small>
+              )}
+            </button>
+            <button
+              type="button"
+              className={cx(
+                tap,
+                "grid place-items-center p-1 text-label-3 hover:text-ios-blue focus-visible:opacity-100 group-hover/task:opacity-100",
+                expanded ? "opacity-70" : "opacity-0 max-[800px]:opacity-65",
+              )}
+              onClick={() => setEditingId(task.id)}
+              aria-label={`Изменить: ${task.title}`}
+            >
+              <Icon name="edit" size={14} />
+            </button>
             <button
               className={cx(
                 tap,
@@ -149,7 +202,8 @@ export default function TasksPanel({ tasks, expanded, onAdd, onToggle, onPriorit
               <Icon name="close" size={14} />
             </button>
           </div>
-        ))}
+          ),
+        )}
         {visible.length === 0 && (
           <div className="flex min-h-[148px] items-center justify-center gap-2 px-4 py-8 text-[13px] text-ios-green">
             <Icon name="check" size={22} />
@@ -160,6 +214,7 @@ export default function TasksPanel({ tasks, expanded, onAdd, onToggle, onPriorit
 
       <form
         className={cx(
+          dim,
           "mx-[22px] mb-4 mt-2.5 flex min-h-[40px] items-center gap-2 rounded-[14px] border border-edge-2 bg-g1 px-3 text-label-2 shadow-[inset_0_1px_3px_rgba(0,0,0,0.06)] focus-within:border-ios-blue/50 focus-within:ring-4 focus-within:ring-ios-blue/15",
           expanded && "max-w-[650px]",
         )}

@@ -39,6 +39,8 @@ export type TaskDTO = {
   title: string;
   done: boolean;
   priority: boolean;
+  /** "YYYY-MM-DD" yoki null (muddatsiz) */
+  dueDate: string | null;
 };
 
 /** "YYYY-MM-DD" -> id'lar ro'yxati (shu kuni bajarilgan odatlar) */
