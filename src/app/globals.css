@@ -306,3 +306,234 @@ html[data-bg="carbon"] select option {
   background: var(--carbon-field-option);
   color: var(--carbon-field-text);
 }
+
+
+/* ---------- Halo (Aurora): ko'k fon, panellar — to'liq sariq (oltin) lak; hoverda aylanuvchi nurli chegara ---------- */
+@property --halo-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 200deg;
+}
+@keyframes halo-spin {
+  to {
+    --halo-angle: 560deg;
+  }
+}
+:root {
+  --bgv-halo-page:
+    radial-gradient(ellipse 66% 56% at 6% -6%, rgba(30, 107, 255, 0.5), transparent 68%),
+    radial-gradient(ellipse 46% 40% at 94% 4%, rgba(10, 132, 255, 0.3), transparent 70%),
+    radial-gradient(ellipse 48% 44% at 100% 100%, rgba(255, 201, 60, 0.22), transparent 62%),
+    linear-gradient(160deg, #cfe2ff 0%, #b9d3ff 55%, #c6dbff 100%);
+  --halo-rim-rest: linear-gradient(rgba(255, 244, 190, 0.9), rgba(255, 244, 190, 0.9));
+  --halo-rim-hot: conic-gradient(from var(--halo-angle), #1e6bff, #7fb2ff, #fff3b0, #34d399, #1e6bff 55%, #7fb2ff, #1e6bff);
+  --halo-shadow:
+    0 20px 38px -16px rgba(10, 50, 160, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(150, 90, 0, 0.3);
+  --halo-shadow-hot:
+    0 22px 44px -14px rgba(10, 50, 160, 0.6), 0 0 34px -2px rgba(255, 201, 60, 0.75),
+    0 0 40px -6px rgba(60, 130, 255, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --halo-fill:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0) 30%),
+    radial-gradient(ellipse 60% 70% at 0% 100%, rgba(30, 107, 255, 0.16), transparent 70%),
+    linear-gradient(115deg, rgba(255, 255, 255, 0) 24%, rgba(255, 255, 255, 0.6) 37%, rgba(255, 255, 255, 0) 50%),
+    linear-gradient(160deg, #ffec94 0%, #ffd34d 50%, #f6b800 100%);
+  --bgv-halo-panel: var(--halo-fill) padding-box, var(--halo-rim-rest) border-box;
+  --bgv-halo-panel-hot: var(--halo-fill) padding-box, var(--halo-rim-hot) border-box;
+}
+.dark {
+  --bgv-halo-page:
+    radial-gradient(ellipse 66% 56% at 6% -6%, rgba(30, 107, 255, 0.58), transparent 68%),
+    radial-gradient(ellipse 46% 40% at 94% 4%, rgba(10, 132, 255, 0.3), transparent 70%),
+    radial-gradient(ellipse 48% 44% at 100% 100%, rgba(255, 201, 60, 0.2), transparent 62%),
+    linear-gradient(160deg, #04102c 0%, #07163a 55%, #050f2a 100%);
+  --halo-rim-rest: linear-gradient(rgba(255, 233, 150, 0.7), rgba(255, 233, 150, 0.7));
+  --halo-shadow:
+    0 22px 46px -16px rgba(0, 8, 50, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -1px 0 rgba(120, 70, 0, 0.45);
+  --halo-shadow-hot:
+    0 22px 46px -14px rgba(0, 8, 50, 0.95), 0 0 34px -2px rgba(255, 201, 60, 0.6),
+    0 0 44px -6px rgba(60, 130, 255, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --halo-fill:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 30%),
+    radial-gradient(ellipse 60% 70% at 0% 100%, rgba(30, 107, 255, 0.2), transparent 70%),
+    linear-gradient(115deg, rgba(255, 255, 255, 0) 24%, rgba(255, 255, 255, 0.4) 37%, rgba(255, 255, 255, 0) 50%),
+    linear-gradient(160deg, #f6d25a 0%, #e6aa00 55%, #b47a00 100%);
+}
+html[data-bg="halo"] .app-bg {
+  background: var(--bgv-halo-page);
+  background-attachment: fixed;
+}
+html[data-bg="halo"] .ambient {
+  display: none;
+}
+html[data-bg="halo"] .glass,
+html[data-bg="halo"] .glass-strong {
+  background: var(--bgv-halo-panel);
+  backdrop-filter: none;
+  border-color: transparent;
+  box-shadow: var(--halo-shadow);
+  transition: box-shadow 0.35s ease;
+  /* sariq panel ichida matn har ikki rejimda ham to'q bo'lsin */
+  --color-ink: #1a1200;
+  --color-label-2: rgb(42 28 0 / 0.74);
+  --color-label-3: rgb(42 28 0 / 0.5);
+  --color-fill: rgb(80 52 0 / 0.14);
+  --color-sep: rgb(70 46 0 / 0.22);
+  --color-sep-2: rgb(70 46 0 / 0.12);
+  --color-g1: rgb(255 255 255 / 0.42);
+  --color-g2: rgb(255 255 255 / 0.26);
+  --color-g3: rgb(255 255 255 / 0.7);
+  --color-ios-blue: #0a3fb5;
+  --color-ios-greentext: #0b5a28;
+  --color-ios-yellowtext: #6a4800;
+  --color-ios-red: #b3180f;
+  --color-gsolid: #f2c43a;
+  --color-gsolid-2: #e9b82a;
+  --color-gsolid-hi: #ffe27a;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+/* ustiga borganda yoki bosganda: chegara yonib, sekin aylanadi */
+html[data-bg="halo"] .glass:hover,
+html[data-bg="halo"] .glass:active,
+html[data-bg="halo"] .glass:focus-within,
+html[data-bg="halo"] .glass-strong:hover,
+html[data-bg="halo"] .glass-strong:focus-within {
+  background: var(--bgv-halo-panel-hot);
+  box-shadow: var(--halo-shadow-hot);
+  animation: halo-spin 6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-bg="halo"] .glass:hover,
+  html[data-bg="halo"] .glass:active,
+  html[data-bg="halo"] .glass:focus-within,
+  html[data-bg="halo"] .glass-strong:hover,
+  html[data-bg="halo"] .glass-strong:focus-within {
+    animation: none;
+  }
+}
+/* yashil — faqat bajarilgan belgilarda kichik yaltirash */
+html[data-bg="halo"] button[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.35), 0 0 12px rgba(52, 211, 153, 0.7);
+}
+html[data-bg="halo"] .glass :is(input, textarea, select) {
+  color: #1a1200;
+  caret-color: #1a1200;
+}
+html[data-bg="halo"] .glass :is(input, textarea)::placeholder {
+  color: rgb(42 28 0 / 0.5);
+}
+
+
+/* ---------- Gold (Золото): deyarli qora fon, panellar — cho'tkalangan metall oltin; hoverda yorug'lik aylanadi ---------- */
+@property --gold-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 210deg;
+}
+@keyframes gold-spin {
+  to {
+    --gold-angle: 570deg;
+  }
+}
+:root {
+  /* yorug' rejim: iliq shampan fon (qora fon faqat qorong'i rejimda) */
+  --bgv-gold-page:
+    radial-gradient(ellipse 60% 50% at 8% -4%, rgba(255, 201, 60, 0.35), transparent 68%),
+    radial-gradient(ellipse 46% 42% at 100% 100%, rgba(190, 130, 20, 0.22), transparent 62%),
+    linear-gradient(160deg, #f7f0df 0%, #ede2c6 55%, #f3ead3 100%);
+  --gold-rim-rest: linear-gradient(rgba(255, 246, 200, 0.95), rgba(255, 246, 200, 0.95));
+  --gold-rim-hot: conic-gradient(from var(--gold-angle), #fff6c8, #d9a93c, #ffffff, #b8892a, #fff0a8, #e6bd55, #fff6c8);
+  --gold-shadow:
+    0 18px 34px -16px rgba(90, 60, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(120, 80, 0, 0.35);
+  --gold-shadow-hot:
+    0 20px 40px -14px rgba(90, 60, 0, 0.6), 0 0 30px -2px rgba(255, 196, 40, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  --gold-fill:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 26%),
+    linear-gradient(115deg, rgba(255, 255, 255, 0) 28%, rgba(255, 255, 255, 0.55) 36%, rgba(255, 255, 255, 0) 42%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.28) 64%, rgba(255, 255, 255, 0) 68%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.2) 0 1px, rgba(140, 95, 0, 0.1) 1px 3px),
+    conic-gradient(from 210deg at 30% 20%, #d4a53a, #fdeba6, #dcb04a, #fff4c4, #cfa036 55%, #b98a28 75%, #d4a53a);
+  --bgv-gold-panel: var(--gold-fill) padding-box, var(--gold-rim-rest) border-box;
+  --bgv-gold-panel-hot: var(--gold-fill) padding-box, var(--gold-rim-hot) border-box;
+}
+.dark {
+  --bgv-gold-page:
+    radial-gradient(ellipse 60% 50% at 8% -4%, rgba(255, 201, 60, 0.12), transparent 68%),
+    radial-gradient(ellipse 46% 42% at 100% 100%, rgba(255, 170, 40, 0.09), transparent 62%),
+    linear-gradient(160deg, #070707 0%, #0f0e0c 55%, #080808 100%);
+  --gold-rim-rest: linear-gradient(rgba(255, 232, 150, 0.6), rgba(255, 232, 150, 0.6));
+  --gold-shadow:
+    0 22px 44px -16px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 245, 200, 0.75),
+    inset 0 -1px 0 rgba(90, 55, 0, 0.55);
+  --gold-shadow-hot:
+    0 22px 44px -14px rgba(0, 0, 0, 0.95), 0 0 34px -2px rgba(255, 196, 40, 0.55),
+    inset 0 1px 0 rgba(255, 250, 220, 0.9);
+  --gold-fill:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 26%),
+    linear-gradient(115deg, rgba(255, 255, 255, 0) 28%, rgba(255, 255, 255, 0.45) 36%, rgba(255, 255, 255, 0) 42%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.22) 64%, rgba(255, 255, 255, 0) 68%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.16) 0 1px, rgba(110, 70, 0, 0.14) 1px 3px),
+    conic-gradient(from 210deg at 30% 20%, #c99a2e, #f6df8c, #d3a540, #fbeaa0, #c2932f 55%, #a87a22 75%, #c99a2e);
+}
+html[data-bg="gold"] .app-bg {
+  background: var(--bgv-gold-page);
+  background-attachment: fixed;
+}
+html[data-bg="gold"] .ambient {
+  display: none;
+}
+html[data-bg="gold"] .glass,
+html[data-bg="gold"] .glass-strong {
+  background: var(--bgv-gold-panel);
+  backdrop-filter: none;
+  border-color: transparent;
+  box-shadow: var(--gold-shadow);
+  transition: box-shadow 0.35s ease;
+  /* oltin panel ichida matn har ikki rejimda to'q bo'lsin */
+  --color-ink: #1a1200;
+  --color-label-2: rgb(42 28 0 / 0.78);
+  --color-label-3: rgb(42 28 0 / 0.55);
+  --color-fill: rgb(80 52 0 / 0.14);
+  --color-sep: rgb(70 46 0 / 0.26);
+  --color-sep-2: rgb(70 46 0 / 0.14);
+  --color-g1: rgb(255 255 255 / 0.4);
+  --color-g2: rgb(255 255 255 / 0.24);
+  --color-g3: rgb(255 255 255 / 0.65);
+  --color-ios-blue: #0a3fb5;
+  --color-ios-greentext: #0b5a28;
+  --color-ios-yellowtext: #5c3f00;
+  --color-ios-red: #a8160d;
+  --color-gsolid: #dcb04a;
+  --color-gsolid-2: #cfa036;
+  --color-gsolid-hi: #fbeaa0;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+html[data-bg="gold"] .glass:hover,
+html[data-bg="gold"] .glass:active,
+html[data-bg="gold"] .glass:focus-within,
+html[data-bg="gold"] .glass-strong:hover,
+html[data-bg="gold"] .glass-strong:focus-within {
+  background: var(--bgv-gold-panel-hot);
+  box-shadow: var(--gold-shadow-hot);
+  animation: gold-spin 6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-bg="gold"] .glass:hover,
+  html[data-bg="gold"] .glass:active,
+  html[data-bg="gold"] .glass:focus-within,
+  html[data-bg="gold"] .glass-strong:hover,
+  html[data-bg="gold"] .glass-strong:focus-within {
+    animation: none;
+  }
+}
+html[data-bg="gold"] button[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.35), 0 0 12px rgba(52, 211, 153, 0.7);
+}
+html[data-bg="gold"] .glass :is(input, textarea, select) {
+  color: #1a1200;
+  caret-color: #1a1200;
+}
+html[data-bg="gold"] .glass :is(input, textarea)::placeholder {
+  color: rgb(42 28 0 / 0.5);
+}
