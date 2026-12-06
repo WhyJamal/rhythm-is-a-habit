@@ -224,7 +224,7 @@ export default function TasksPanel({ tasks, expanded, onAdd, onToggle, onPriorit
         <input
           id="task-input"
           className={cx(
-            "w-full min-w-0 flex-1 bg-transparent py-2.5 text-ink outline-none placeholder:text-label-3",
+            "w-full min-w-0 flex-1 bg-transparent py-2.5 px-3 text-ink outline-none placeholder:text-label-3",
             expanded ? "text-[14px]" : "text-[13px]",
           )}
           value={input}

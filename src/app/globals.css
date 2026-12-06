@@ -217,3 +217,92 @@ html[data-bg="carbon"].dark {
   --color-gsolid: #17181b;
   --color-gsolid-2: #1d1e22;
 }
+
+/* ---------- Karbon: matn o'qilishi + inputlar (matoviy karbon) ---------- */
+html[data-bg="carbon"] {
+  --carbon-veil: rgba(205, 208, 214, 0.3);
+  --color-label-2: rgb(20 20 24 / 0.8);
+  --color-label-3: rgb(20 20 24 / 0.55);
+  --color-ios-blue: #0057c2;
+  --color-ios-greentext: #17692c;
+  --color-ios-yellowtext: #6b4e00;
+  --color-sep: rgb(0 0 0 / 0.22);
+  --carbon-text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+
+  /* matoviy karbon (yorug' rejim): och kulrang mayda to'qima, yaltirashsiz */
+  --carbon-matte:
+    linear-gradient(27deg, #a3a7ae 2px, transparent 2px) 0 2px / 8px 8px,
+    linear-gradient(207deg, #a3a7ae 2px, transparent 2px) 4px 0 / 8px 8px,
+    linear-gradient(27deg, #b9bcc3 2px, transparent 2px) 0 4px / 8px 8px,
+    linear-gradient(207deg, #b9bcc3 2px, transparent 2px) 4px 2px / 8px 8px,
+    linear-gradient(90deg, #a9adb4 4px, transparent 4px) 0 0 / 8px 8px,
+    linear-gradient(#aeb2b9 25%, #a9adb4 25%, #a9adb4 50%, transparent 50%, transparent 75%, #bcbfc6 75%, #bcbfc6) 0 0 / 8px 8px #adb1b8;
+  --carbon-field-text: #121316;
+  --carbon-field-ph: rgb(18 19 22 / 0.5);
+  --carbon-field-edge: rgba(0, 0, 0, 0.28);
+  --carbon-field-caret: #121316;
+  --carbon-field-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  --carbon-field-autofill: #aeb2b9;
+  --carbon-field-option: #c4c7cd;
+}
+html[data-bg="carbon"].dark {
+  --carbon-veil: rgba(8, 8, 10, 0.32);
+  --color-label-2: rgb(240 242 248 / 0.84);
+  --color-label-3: rgb(240 242 248 / 0.58);
+  --color-ios-blue: #4da3ff;
+  --color-ios-greentext: #4be072;
+  --color-ios-yellowtext: #ffd60a;
+  --color-sep: rgb(255 255 255 / 0.2);
+  --carbon-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+  --carbon-field-edge: rgba(255, 255, 255, 0.1);
+  --carbon-matte:
+    linear-gradient(27deg, #0f1013 2px, transparent 2px) 0 2px / 8px 8px,
+    linear-gradient(207deg, #0f1013 2px, transparent 2px) 4px 0 / 8px 8px,
+    linear-gradient(27deg, #1c1d21 2px, transparent 2px) 0 4px / 8px 8px,
+    linear-gradient(207deg, #1c1d21 2px, transparent 2px) 4px 2px / 8px 8px,
+    linear-gradient(90deg, #131417 4px, transparent 4px) 0 0 / 8px 8px,
+    linear-gradient(#17181b 25%, #131417 25%, #131417 50%, transparent 50%, transparent 75%, #1e1f23 75%, #1e1f23) 0 0 / 8px 8px #121316;
+  --carbon-field-text: #f2f3f5;
+  --carbon-field-ph: rgb(235 237 242 / 0.5);
+  --carbon-field-caret: #fff;
+  --carbon-field-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+  --carbon-field-autofill: #15161a;
+  --carbon-field-option: #17181b;
+}
+
+/* panel ustidagi to'qima matn ostida past kontrast qilib qolmasin */
+html[data-bg="carbon"] .glass,
+html[data-bg="carbon"] .glass-strong {
+  background: linear-gradient(var(--carbon-veil), var(--carbon-veil)), var(--bgv-carbon);
+  text-shadow: var(--carbon-text-shadow);
+}
+
+/* inputlar: tekis, matoviy qora karbon */
+html[data-bg="carbon"] :is(input, textarea, select):not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]) {
+  background: var(--carbon-matte);
+  color: var(--carbon-field-text);
+  caret-color: var(--carbon-field-caret);
+  text-shadow: none;
+  border-color: var(--carbon-field-edge);
+  box-shadow: var(--carbon-field-shadow);
+  -webkit-text-fill-color: var(--carbon-field-text);
+}
+html[data-bg="carbon"] :is(input, textarea)::placeholder {
+  color: var(--carbon-field-ph);
+  -webkit-text-fill-color: var(--carbon-field-ph);
+}
+html[data-bg="carbon"] :is(input, textarea, select):focus {
+  background: var(--carbon-matte);
+  border-color: rgba(10, 132, 255, 0.75);
+  box-shadow: var(--carbon-field-shadow), 0 0 0 3px rgba(10, 132, 255, 0.25);
+}
+/* brauzer avtoto'ldirishi oq fon qo'ymasin */
+html[data-bg="carbon"] input:-webkit-autofill {
+  -webkit-text-fill-color: var(--carbon-field-text);
+  box-shadow: inset 0 0 0 1000px var(--carbon-field-autofill);
+  caret-color: var(--carbon-field-caret);
+}
+html[data-bg="carbon"] select option {
+  background: var(--carbon-field-option);
+  color: var(--carbon-field-text);
+}
