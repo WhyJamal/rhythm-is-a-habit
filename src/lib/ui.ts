@@ -5,14 +5,14 @@ export const cx = (...parts: (string | false | null | undefined)[]) =>
 
 /** iOS "Liquid Glass" yuzasi (yorug' va qorong'i rejim) */
 export const glass =
-  "bg-linear-to-br from-white/75 via-white/55 to-white/40 backdrop-blur-3xl backdrop-saturate-[1.9] border border-white/70 " +
+  "glass bg-linear-to-br from-white/75 via-white/55 to-white/40 backdrop-blur-3xl backdrop-saturate-[1.9] border border-white/70 " +
   "shadow-[0_14px_44px_-14px_rgba(30,50,110,0.25),inset_1px_1px_0_rgba(255,255,255,0.95),inset_-1px_-1px_0_rgba(255,255,255,0.35),inset_0_0_30px_rgba(255,255,255,0.3)] " +
   "dark:from-white/[0.15] dark:via-white/[0.07] dark:to-white/[0.04] dark:border-white/[0.14] dark:backdrop-brightness-[0.78] " +
   "dark:shadow-[0_18px_50px_-14px_rgba(0,0,0,0.75),inset_1px_1px_0_rgba(255,255,255,0.3),inset_-1px_-1px_0_rgba(255,255,255,0.06),inset_0_0_34px_rgba(255,255,255,0.05)]";
 
 /** Modal, menyu va kirish kartasi uchun zichroq shisha */
 export const glassStrong =
-  "bg-linear-to-br from-white/95 via-white/92 to-white/88 backdrop-blur-3xl backdrop-saturate-[1.9] border border-white/80 " +
+  "glass-strong bg-linear-to-br from-white/95 via-white/92 to-white/88 backdrop-blur-3xl backdrop-saturate-[1.9] border border-white/80 " +
   "shadow-[0_30px_90px_-20px_rgba(20,40,100,0.4),inset_1px_1px_0_rgba(255,255,255,1),inset_-1px_-1px_0_rgba(255,255,255,0.4)] " +
   "dark:from-[#34354a]/[0.97] dark:via-[#262738]/[0.97] dark:to-[#1b1c2a]/[0.97] dark:border-white/[0.16] " +
   "dark:shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85),inset_1px_1px_0_rgba(255,255,255,0.28),inset_-1px_-1px_0_rgba(255,255,255,0.06)]";

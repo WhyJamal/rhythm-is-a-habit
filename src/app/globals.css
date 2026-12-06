@@ -156,3 +156,64 @@ html[data-bg="simple"] .ambient,
 html[data-bg="plain"] .ambient {
   display: none;
 }
+
+/* ---------- Karbon: barcha panellar (div) glossy uglerod tola — Koenigsegg uslubi ---------- */
+:root {
+  --bgv-carbon-page:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0 1px, rgba(0, 0, 0, 0.035) 1px 3px),
+    conic-gradient(from 200deg at 25% 15%, #cfd3d9, #f6f7f9, #b7bcc4, #eceef1, #cfd3d9 55%, #a9aeb7 75%, #cfd3d9);
+  --carbon-edge: rgba(255, 255, 255, 0.8);
+  --carbon-shadow:
+    0 18px 38px -16px rgba(40, 50, 70, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.14), inset 0 0 26px rgba(255, 255, 255, 0.25);
+  --bgv-carbon:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35), transparent 22%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 30%, rgba(255, 255, 255, 0) 46%, rgba(255, 255, 255, 0.18) 72%, rgba(255, 255, 255, 0.42) 100%),
+    linear-gradient(27deg, #b4b8be 3px, transparent 3px) 0 3px / 12px 12px,
+    linear-gradient(207deg, #b4b8be 3px, transparent 3px) 6px 0 / 12px 12px,
+    linear-gradient(27deg, #d2d5da 3px, transparent 3px) 0 6px / 12px 12px,
+    linear-gradient(207deg, #d2d5da 3px, transparent 3px) 6px 3px / 12px 12px,
+    linear-gradient(90deg, #bfc3c9 6px, transparent 6px) 0 0 / 12px 12px,
+    linear-gradient(#c6c9cf 25%, #bcc0c6 25%, #bcc0c6 50%, transparent 50%, transparent 75%, #d8dbe0 75%, #d8dbe0) 0 0 / 12px 12px #c4c7cd;
+}
+.dark {
+  --bgv-carbon-page:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, rgba(0, 0, 0, 0.06) 1px 3px),
+    conic-gradient(from 200deg at 25% 15%, #2a2d33, #6e737c, #33363c, #81868f, #2a2d33 55%, #1d1f23 75%, #2a2d33);
+  --carbon-edge: rgba(255, 255, 255, 0.16);
+  --carbon-shadow:
+    0 20px 44px -14px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.7), inset 0 0 26px rgba(255, 255, 255, 0.045);
+  --bgv-carbon:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent 24%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.035) 30%, rgba(255, 255, 255, 0) 46%, rgba(255, 255, 255, 0.06) 72%, rgba(255, 255, 255, 0.13) 100%),
+    linear-gradient(27deg, #151515 3px, transparent 3px) 0 3px / 12px 12px,
+    linear-gradient(207deg, #151515 3px, transparent 3px) 6px 0 / 12px 12px,
+    linear-gradient(27deg, #222 3px, transparent 3px) 0 6px / 12px 12px,
+    linear-gradient(207deg, #222 3px, transparent 3px) 6px 3px / 12px 12px,
+    linear-gradient(90deg, #1b1b1b 6px, transparent 6px) 0 0 / 12px 12px,
+    linear-gradient(#1d1d1d 25%, #1a1a1a 25%, #1a1a1a 50%, transparent 50%, transparent 75%, #242424 75%, #242424) 0 0 / 12px 12px #131313;
+}
+html[data-bg="carbon"] .app-bg {
+  background: var(--bgv-carbon-page);
+  /* metall sirt joyida turadi, sahifa aylanganda ustidan "yurmaydi" */
+  background-attachment: fixed;
+}
+html[data-bg="carbon"] .ambient {
+  display: none;
+}
+html[data-bg="carbon"] .glass,
+html[data-bg="carbon"] .glass-strong {
+  background: var(--bgv-carbon);
+  backdrop-filter: none;
+  border-color: var(--carbon-edge);
+  box-shadow: var(--carbon-shadow);
+}
+html[data-bg="carbon"] {
+  --color-gsolid: #c9ccd2;
+  --color-gsolid-2: #bfc3c9;
+}
+html[data-bg="carbon"].dark {
+  --color-gsolid: #17181b;
+  --color-gsolid-2: #1d1e22;
+}
