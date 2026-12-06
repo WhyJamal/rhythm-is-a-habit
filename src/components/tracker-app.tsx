@@ -217,7 +217,7 @@ export default function TrackerApp({
   return (
     <div
       className={cx(
-        "relative isolate min-h-dvh overflow-hidden px-[38px] pt-[23px] min-[1500px]:pt-[30px] max-[1150px]:px-6 max-[800px]:px-[18px] max-[800px]:pt-4 max-[520px]:px-3 max-[520px]:pt-3",
+        "relative isolate min-h-dvh overflow-hidden px-[38px] pt-[23px] min-[1500px]:pt-[30px] max-[1150px]:px-6 max-[800px]:px-[18px] max-[800px]:pt-4 max-[800px]:pb-[calc(96px+env(safe-area-inset-bottom,0px))] max-[520px]:px-3 max-[520px]:pt-3",
         appBackground,
       )}
     >
@@ -239,7 +239,7 @@ export default function TrackerApp({
 
         <nav
           aria-label="Навигация"
-          className="absolute left-1/2 flex -translate-x-1/2 gap-0.5 rounded-[14px] bg-fill p-[3px] max-[800px]:static max-[800px]:translate-x-0"
+          className="absolute left-1/2 flex -translate-x-1/2 gap-0.5 rounded-[14px] bg-fill p-[3px] max-[800px]:hidden"
         >
           {NAV.map((item) => (
             <button
@@ -397,6 +397,45 @@ export default function TrackerApp({
           </button>
         </footer>
       </main>
+
+      {/* ---------- Telefon: pastdagi iOS uslubidagi tab bar ---------- */}
+      <nav
+        aria-label="Навигация"
+        className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(env(safe-area-inset-bottom,0px),12px)] min-[801px]:hidden"
+      >
+        <div className={cx(glass, "mx-auto grid max-w-[420px] grid-cols-3 gap-1 rounded-[30px] p-1.5")}>
+          {NAV.map((item) => {
+            const active = page === item.name;
+            return (
+              <button
+                key={item.name}
+                onClick={() => {
+                  setPage(item.name);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                aria-current={active ? "page" : undefined}
+                className={cx(
+                  tap,
+                  "relative flex flex-col items-center gap-0.5 rounded-[24px] px-2 pb-1.5 pt-2 text-[10px] font-semibold active:scale-95",
+                  active
+                    ? "bg-g3 text-ios-blue shadow-[0_2px_10px_-2px_rgba(0,0,0,0.18),0_0_0_0.5px_rgba(0,0,0,0.05)]"
+                    : "text-label-2",
+                )}
+              >
+                <span className="relative">
+                  <Icon name={item.icon} size={22} />
+                  {item.name === "Задачи" && pendingTasks > 0 && (
+                    <b className="absolute -right-2.5 -top-1.5 min-w-[16px] rounded-full bg-ios-red px-1 text-center text-[10px] font-semibold leading-4 text-white">
+                      {pendingTasks}
+                    </b>
+                  )}
+                </span>
+                <span>{item.name}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
 
       {taskEditing && (
         <div
