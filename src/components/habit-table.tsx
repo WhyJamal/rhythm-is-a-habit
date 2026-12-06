@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import Icon from "@/components/icon";
 import type { ChecksMap, HabitDTO } from "@/lib/types";
 import { isoOf } from "@/lib/dates";
@@ -30,6 +33,28 @@ export default function HabitTable(p: Props) {
   const days = Array.from({ length: p.countDays }, (_, i) => i + 1);
   const dayIso = (day: number) => isoOf(p.year, p.month0, day);
 
+  /* ---- Telefon: haftalik ko'rinish (7 kunlik bo'laklar, desktopdagi "N неделя" bilan bir xil) ---- */
+  const weeksCount = Math.ceil(p.countDays / 7);
+  const monthKey = p.year * 12 + p.month0;
+  const initialWeek = p.selectedToday > 0 ? Math.floor((p.selectedToday - 1) / 7) : 0;
+  const [wk, setWk] = useState({ key: monthKey, idx: initialWeek });
+  if (wk.key !== monthKey) setWk({ key: monthKey, idx: initialWeek }); // oy almashsa, hafta qayta tanlanadi
+  const weekIdx = Math.min(wk.idx, weeksCount - 1);
+  const weekStart = weekIdx * 7 + 1;
+  const weekSlots = Array.from({ length: 7 }, (_, i) => {
+    const day = weekStart + i;
+    return day <= p.countDays ? day : null;
+  });
+  const weekEnd = Math.min(weekStart + 6, p.countDays);
+  const monthName = new Date(p.year, p.month0, 1).toLocaleDateString("ru-RU", { month: "long" });
+  const goWeek = (delta: number) =>
+    setWk({ key: monthKey, idx: Math.max(0, Math.min(weeksCount - 1, weekIdx + delta)) });
+  const handleToday = () => {
+    const now = new Date();
+    setWk({ key: now.getFullYear() * 12 + now.getMonth(), idx: Math.floor((now.getDate() - 1) / 7) });
+    p.onToday();
+  };
+
   return (
     <section className={cx(glass, "overflow-hidden rounded-[32px]")}>
       <div className="flex items-center justify-between gap-3 px-5 pb-4 pt-5 max-[520px]:px-4">
@@ -53,7 +78,7 @@ export default function HabitTable(p: Props) {
           )}
           <button
             className={cx(tap, "flex items-center gap-1.5 rounded-full bg-ios-blue/10 px-3 py-1.5 text-[11px] font-semibold text-ios-blue hover:bg-ios-blue/15 active:scale-95")}
-            onClick={p.onToday}
+            onClick={handleToday}
           >
             Сегодня
             <span className="h-1.5 w-1.5 rounded-full bg-ios-blue" />
@@ -61,7 +86,7 @@ export default function HabitTable(p: Props) {
         </div>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto max-[800px]:hidden">
         <table className="w-full min-w-[1080px] table-fixed border-separate border-spacing-0 text-[11px] max-[800px]:min-w-[1100px]">
           <colgroup>
             <col className="w-[200px] max-[800px]:w-[180px] max-[520px]:w-[160px]" />
@@ -260,6 +285,171 @@ export default function HabitTable(p: Props) {
             </tr>
           </tfoot>
         </table>
+      </div>
+
+      {/* ---------- Telefon: haftalik ko'rinish ---------- */}
+      <div className="px-4 pb-4 min-[801px]:hidden">
+        <div className="mb-3 flex items-center justify-between rounded-full bg-fill px-1.5 py-1">
+          <button
+            onClick={() => goWeek(-1)}
+            disabled={weekIdx === 0}
+            aria-label="Предыдущая неделя"
+            className={cx(tap, "grid h-9 w-9 place-items-center rounded-full text-ios-blue active:scale-90")}
+          >
+            <Icon name="chevron" size={16} className="rotate-180" />
+          </button>
+          <div className="text-center leading-tight">
+            <b className="block text-[13px] font-semibold">
+              {weekStart}–{weekEnd} {monthName}
+            </b>
+            <small className="text-[10px] text-label-2">
+              {weekIdx + 1} неделя из {weeksCount}
+            </small>
+          </div>
+          <button
+            onClick={() => goWeek(1)}
+            disabled={weekIdx === weeksCount - 1}
+            aria-label="Следующая неделя"
+            className={cx(tap, "grid h-9 w-9 place-items-center rounded-full text-ios-blue active:scale-90")}
+          >
+            <Icon name="chevron" size={16} />
+          </button>
+        </div>
+
+        <div className="mb-1 grid grid-cols-7 text-center">
+          {weekSlots.map((day, i) => {
+            if (!day) return <span key={i} />;
+            const weekday = new Date(p.year, p.month0, day).getDay();
+            const weekend = weekday === 0 || weekday === 6;
+            const isToday = day === p.selectedToday;
+            return (
+              <div key={day} className="flex flex-col items-center gap-0.5">
+                <span
+                  className={cx(
+                    "text-[10px] leading-[1.5]",
+                    isToday ? "text-ios-blue" : weekend ? "text-ios-blue/60" : "text-label-3",
+                  )}
+                >
+                  {WEEKDAYS[weekday]}
+                </span>
+                <b
+                  className={cx(
+                    "inline-flex h-6 min-w-6 items-center justify-center rounded-full text-[12px] font-semibold",
+                    isToday
+                      ? "bg-ios-blue text-white shadow-[0_3px_8px_-2px_rgba(0,122,255,0.6)]"
+                      : weekend
+                        ? "text-ios-blue/60"
+                        : "text-label-2",
+                  )}
+                >
+                  {day}
+                </b>
+              </div>
+            );
+          })}
+        </div>
+
+        <ul className="flex flex-col gap-2.5">
+          {p.habits.map((habit) => {
+            const pal = habitPalette[habit.color];
+            const count = Array.from({ length: p.countDays }, (_, i) => i + 1).filter((day) =>
+              (p.checks[dayIso(day)] ?? []).includes(habit.id),
+            ).length;
+            return (
+              <li key={habit.id} className="rounded-[22px] bg-g2 px-3 pb-3 pt-2.5 shadow-[inset_0_0_0_1px_var(--color-sep-2)]">
+                <div className="mb-2.5 flex items-center gap-2.5">
+                  <span
+                    className={cx(
+                      "grid h-[30px] w-[30px] shrink-0 place-items-center rounded-[10px] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]",
+                      pal.icon,
+                    )}
+                  >
+                    <Icon name={habit.icon} size={16} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <b className="block truncate text-[13px] font-semibold tracking-[-0.01em]">{habit.title}</b>
+                    <small className="mt-0.5 block truncate text-[10px] font-normal text-label-2">{habit.goal}</small>
+                  </span>
+                  <span className={cx("shrink-0 text-[12px] font-bold", pal.text)}>
+                    {count}
+                    <small className="pl-0.5 text-[9px] font-normal text-label-3">/{p.countDays}</small>
+                  </span>
+                  <button
+                    onClick={() => p.onEdit(habit)}
+                    aria-label={`Изменить: ${habit.title}`}
+                    className={cx(
+                      tap,
+                      "grid h-8 w-8 shrink-0 place-items-center rounded-full text-label-3 active:scale-90 active:bg-fill",
+                    )}
+                  >
+                    <Icon name="edit" size={14} />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-7 justify-items-center">
+                  {weekSlots.map((day, i) => {
+                    if (!day) return <span key={i} />;
+                    const checked = (p.checks[dayIso(day)] ?? []).includes(habit.id);
+                    return (
+                      <button
+                        key={day}
+                        onClick={() => p.onToggle(habit.id, day)}
+                        className={cx(
+                          tap,
+                          "grid h-10 w-10 place-items-center rounded-full border-[1.5px] active:scale-90",
+                          checked
+                            ? pal.checked
+                            : cx("border-label-3 bg-g1 shadow-[inset_0_1px_1px_rgba(255,255,255,0.9)]", pal.idle),
+                          !checked && day === p.selectedToday && "border-ios-blue/60",
+                        )}
+                        aria-label={`${habit.title}, ${p.formatDay(day)}: ${checked ? "снять отметку" : "выполнить"}`}
+                        aria-pressed={checked}
+                      >
+                        <Icon
+                          name="check"
+                          size={16}
+                          className={cx(
+                            "stroke-[3] transition duration-200",
+                            checked ? "scale-100 opacity-100" : "scale-[0.4] opacity-0",
+                          )}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-2.5 h-[3px] w-full overflow-hidden rounded-full bg-fill">
+                  <i
+                    className={cx("block h-full rounded-full transition-[width] duration-500", pal.bar)}
+                    style={{ width: `${(count / p.countDays) * 100}%` }}
+                  />
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="mt-3 flex items-center">
+          <span className="w-0 shrink-0" />
+          <div className="grid flex-1 grid-cols-7 text-center text-[10px] text-label-3">
+            {weekSlots.map((day, i) => {
+              if (!day) return <span key={i} />;
+              const count = p.dailyCounts[day - 1] ?? 0;
+              return (
+                <span
+                  key={day}
+                  className={count === p.habits.length && count ? "font-bold text-ios-greentext" : undefined}
+                >
+                  {count ? Math.round((count / p.habits.length) * 100) : "—"}
+                  {count > 0 && <small className="text-[7px]">%</small>}
+                </span>
+              );
+            })}
+          </div>
+        </div>
+        <p className="mt-1 text-center text-[10px] text-label-3">
+          % выполнено за день · всего за месяц: <b className="text-ios-blue">{p.total}</b>
+        </p>
       </div>
 
       <button
