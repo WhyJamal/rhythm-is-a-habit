@@ -5,7 +5,7 @@ const { autoUpdater } = require("electron-updater");
 
 // Vercel'dagi sayt manzili. Deploydan keyin shu yerga o'zingiznikini yozing.
 // Sinash uchun: RHYTHM_URL=http://localhost:3000 npm run desktop:dev
-const APP_URL = process.env.RHYTHM_URL || "https://YOUR-APP.vercel.app";
+const APP_URL = process.env.RHYTHM_URL || "https://rhythm-is-a-habit.vercel.app";
 const APP_ORIGIN = new URL(APP_URL).origin;
 
 // Ilova nomi Ritm -> Rhythm bo'ldi: eski o'rnatishdagi ma'lumotlar (%APPDATA%/Ritm) yo'qolmasin.
