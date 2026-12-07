@@ -537,3 +537,11 @@ html[data-bg="gold"] .glass :is(input, textarea, select) {
 html[data-bg="gold"] .glass :is(input, textarea)::placeholder {
   color: rgb(42 28 0 / 0.5);
 }
+
+/* iOS uslubidagi g'ildirak (vaqt tanlash) uchun skroll chizig'isiz ro'yxat */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

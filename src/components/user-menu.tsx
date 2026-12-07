@@ -69,6 +69,14 @@ export default function UserMenu({ name, email }: { name: string; email: string 
             <Icon name="user" size={16} className="text-ios-blue" />
             Кабинет
           </Link>
+          <Link
+            href="/settings"
+            role="menuitem"
+            className={cx(tap, "flex items-center gap-2.5 rounded-[14px] px-3 py-2.5 text-[13px] font-medium hover:bg-ios-blue/10")}
+          >
+            <Icon name="bell" size={16} className="text-ios-blue" />
+            Настройки
+          </Link>
           <button
             role="menuitem"
             onClick={() => signOut({ callbackUrl: "/login" })}

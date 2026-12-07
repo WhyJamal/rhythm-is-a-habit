@@ -23,10 +23,15 @@ import {
   updateTask,
 } from "@/lib/actions";
 import { fromISO, isoOf, toISO } from "@/lib/dates";
-import type { ChecksMap, HabitColor, HabitDTO, IconName, TaskDTO } from "@/lib/types";
+import type { ChecksMap, HabitDTO, HabitValues, IconName, TaskDTO, TaskPatch } from "@/lib/types";
 import { appBackground, btnPrimary, cx, glass, tap } from "@/lib/ui";
 
 type Page = "Обзор" | "Привычки" | "Задачи";
+
+// Havoladagi ?tab=... qiymatlari (F5 bosilganda shu sahifa qoladi)
+const PAGE_SLUG: Record<Page, string> = { "Обзор": "overview", "Привычки": "habits", "Задачи": "tasks" };
+const pageFromSlug = (slug?: string | null): Page =>
+  (Object.keys(PAGE_SLUG) as Page[]).find((p) => PAGE_SLUG[p] === slug) ?? "Обзор";
 
 type Props = {
   user: { name: string; email: string };
@@ -44,15 +49,6 @@ const NAV: { name: Page; icon: IconName }[] = [
   { name: "Задачи", icon: "list" },
 ];
 
-const TAB_SLUG: Record<Page, string> = {
-  "Обзор": "overview",
-  "Привычки": "habits",
-  "Задачи": "tasks",
-};
-
-const pageFromTab = (tab?: string): Page =>
-  (Object.keys(TAB_SLUG) as Page[]).find((p) => TAB_SLUG[p] === tab) ?? "Обзор";
-
 const monthId = (d: Date) => `${d.getFullYear()}-${d.getMonth()}`;
 
 export default function TrackerApp({
@@ -69,7 +65,19 @@ export default function TrackerApp({
     const t = fromISO(initialToday);
     return new Date(t.getFullYear(), t.getMonth(), 1);
   });
-  const [page, setPage] = useState<Page>(() => pageFromTab(initialTab));
+  const [page, setPage] = useState<Page>(() => pageFromSlug(initialTab));
+
+  // Sahifani almashtirganda manzil ham o'zgaradi (server so'rovisiz); orqaga/oldinga tugmalari ham ishlaydi
+  const goPage = useCallback((next: Page) => {
+    setPage(next);
+    const url = next === "Обзор" ? window.location.pathname : `${window.location.pathname}?tab=${PAGE_SLUG[next]}`;
+    if (url !== window.location.pathname + window.location.search) window.history.pushState(null, "", url);
+  }, []);
+  useEffect(() => {
+    const onPop = () => setPage(pageFromSlug(new URLSearchParams(window.location.search).get("tab")));
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
   const [habits, setHabits] = useState(initialHabits);
   const [tasks, setTasks] = useState(initialTasks);
   const [checks, setChecks] = useState<ChecksMap>(initialChecks);
@@ -131,21 +139,13 @@ export default function TrackerApp({
   const percent =
     habits.length && elapsed
       ? Math.round(
-        (dailyCounts.slice(0, elapsed).reduce((a, b) => a + b, 0) / (habits.length * elapsed)) * 100,
-      )
+          (dailyCounts.slice(0, elapsed).reduce((a, b) => a + b, 0) / (habits.length * elapsed)) * 100,
+        )
       : 0;
   const perfectDays = dailyCounts.filter((c) => c === habits.length && c > 0).length;
   const pendingTasks = tasks.filter((t) => !t.done).length;
 
   const changeMonth = (amount: number) => setMonth(new Date(year, month0 + amount, 1));
-
-  const selectPage = (next: Page) => {
-    setPage(next);
-    const url = new URL(window.location.href);
-    if (next === "Обзор") url.searchParams.delete("tab");
-    else url.searchParams.set("tab", TAB_SLUG[next]);
-    window.history.replaceState(null, "", url);
-  };
 
   /* ---- Odatlar ---- */
 
@@ -170,7 +170,7 @@ export default function TrackerApp({
     opener.current?.focus();
   }, []);
 
-  const addHabit = async (values: { title: string; goal: string; icon: IconName; color: HabitColor }) => {
+  const addHabit = async (values: HabitValues) => {
     const habit = await createHabit(values);
     setHabits((prev) => [...prev, habit]);
     closeModal();
@@ -181,7 +181,7 @@ export default function TrackerApp({
     setModal(true);
   };
 
-  const saveHabit = async (values: { title: string; goal: string; icon: IconName; color: HabitColor }) => {
+  const saveHabit = async (values: HabitValues) => {
     if (!editing) return addHabit(values);
     const updated = await updateHabit(editing.id, values);
     setHabits((prev) => prev.map((h) => (h.id === updated.id ? updated : h)));
@@ -221,7 +221,7 @@ export default function TrackerApp({
     setTasks((prev) => [...prev, task]);
   };
 
-  const patchTask = (id: string, patch: Partial<Pick<TaskDTO, "done" | "priority" | "title" | "dueDate">>) => {
+  const patchTask = (id: string, patch: TaskPatch) => {
     const snapshot = tasks;
     setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, ...patch } : t)));
     updateTask(id, patch).catch(() => setTasks(snapshot));
@@ -250,7 +250,7 @@ export default function TrackerApp({
       >
         <button
           className={cx(tap, "rounded-xl active:scale-95")}
-          onClick={() => selectPage("Обзор")}
+          onClick={() => goPage("Обзор")}
           aria-label="Ритм — обзор"
         >
           <Brand />
@@ -263,7 +263,7 @@ export default function TrackerApp({
           {NAV.map((item) => (
             <button
               key={item.name}
-              onClick={() => selectPage(item.name)}
+              onClick={() => goPage(item.name)}
               className={cx(
                 tap,
                 "flex items-center justify-center gap-1.5 rounded-[11px] px-[18px] py-2 text-[12px] font-semibold max-[800px]:px-3 max-[520px]:gap-1 max-[520px]:px-2.5 max-[520px]:text-[11px]",
@@ -337,24 +337,24 @@ export default function TrackerApp({
         </div>
 
         {page !== "Задачи" && (
-          <HabitTable
-            habits={habits}
-            checks={checks}
-            year={year}
-            month0={month0}
-            countDays={countDays}
-            selectedToday={selectedToday}
-            dailyCounts={dailyCounts}
-            total={total}
-            demo={demo}
-            daysLabel={daysLabel}
-            formatDay={formatDay}
-            onToggle={toggleCheck}
-            onReset={resetExample}
-            onToday={scrollToToday}
-            onAdd={() => setModal(true)}
-            onEdit={openEdit}
-          />
+            <HabitTable
+              habits={habits}
+              checks={checks}
+              year={year}
+              month0={month0}
+              countDays={countDays}
+              selectedToday={selectedToday}
+              dailyCounts={dailyCounts}
+              total={total}
+              demo={demo}
+              daysLabel={daysLabel}
+              formatDay={formatDay}
+              onToggle={toggleCheck}
+              onReset={resetExample}
+              onToday={scrollToToday}
+              onAdd={() => setModal(true)}
+              onEdit={openEdit}
+            />
         )}
 
         <div
@@ -409,7 +409,7 @@ export default function TrackerApp({
             className={cx(tap, "ml-[7px] flex items-center gap-[7px] hover:text-ios-blue")}
             onClick={() => {
               setMonth(todayMonth);
-              selectPage("Обзор");
+              goPage("Обзор");
             }}
           >
             {today.getFullYear()}
@@ -430,7 +430,7 @@ export default function TrackerApp({
               <button
                 key={item.name}
                 onClick={() => {
-                  selectPage(item.name);
+                  goPage(item.name);
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
                 aria-current={active ? "page" : undefined}

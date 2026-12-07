@@ -4,14 +4,18 @@ import bcrypt from "bcryptjs";
 import { auth } from "@/lib/auth";
 import { fromISO, ISO_DATE, monthRange } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
+import { cleanRemind, validTimezone } from "@/lib/reminders";
+import { ADJUSTABLE, METHOD_IDS, parseAdjust, type Adjustments } from "@/lib/solar";
 import {
   HABIT_ICONS,
   toHabitColor,
   type ChecksMap,
   type HabitColor,
   type HabitDTO,
+  type HabitValues,
   type IconName,
   type TaskDTO,
+  type TaskPatch,
 } from "@/lib/types";
 
 async function requireUserId() {
@@ -51,37 +55,24 @@ export async function setCheck(habitId: string, date: string, checked: boolean) 
   }
 }
 
-export async function createHabit(input: {
-  title: string;
-  goal: string;
-  icon: IconName;
-  color: HabitColor;
-}): Promise<HabitDTO> {
+function cleanHabit(input: HabitValues) {
+  const title = input.title.trim().slice(0, 40);
+  const goal = input.goal.trim().slice(0, 35);
+  if (!title) throw new Error("EMPTY_TITLE");
+  const icon = (HABIT_ICONS as readonly string[]).includes(input.icon) ? input.icon : "sun";
+  const color: HabitColor = toHabitColor(input.color);
+  return { title, goal, icon: icon as IconName, color, ...cleanRemind(input.remindTime, input.remindLead, input.remindAnchor, input.remindOffset) };
+}
+
+export async function createHabit(input: HabitValues): Promise<HabitDTO> {
   const userId = await requireUserId();
-  const title = input.title.trim().slice(0, 40);
-  const goal = input.goal.trim().slice(0, 35);
-  if (!title) throw new Error("EMPTY_TITLE");
-  const icon = (HABIT_ICONS as readonly string[]).includes(input.icon) ? input.icon : "sun";
-  const color: HabitColor = toHabitColor(input.color);
-
+  const data = cleanHabit(input);
   const position = await prisma.habit.count({ where: { userId } });
-  const habit = await prisma.habit.create({ data: { userId, title, goal, icon, color, position } });
-  return { id: habit.id, title: habit.title, goal: habit.goal, icon: icon as IconName, color };
+  const habit = await prisma.habit.create({ data: { userId, position, ...data } });
+  return { id: habit.id, ...data };
 }
 
-function cleanHabit(input: { title: string; goal: string; icon: IconName; color: HabitColor }) {
-  const title = input.title.trim().slice(0, 40);
-  const goal = input.goal.trim().slice(0, 35);
-  if (!title) throw new Error("EMPTY_TITLE");
-  const icon = (HABIT_ICONS as readonly string[]).includes(input.icon) ? input.icon : "sun";
-  const color: HabitColor = toHabitColor(input.color);
-  return { title, goal, icon: icon as IconName, color };
-}
-
-export async function updateHabit(
-  id: string,
-  input: { title: string; goal: string; icon: IconName; color: HabitColor },
-): Promise<HabitDTO> {
+export async function updateHabit(id: string, input: HabitValues): Promise<HabitDTO> {
   const userId = await requireUserId();
   const data = cleanHabit(input);
   const res = await prisma.habit.updateMany({ where: { id, userId }, data });
@@ -110,15 +101,25 @@ export async function createTask(title: string): Promise<TaskDTO> {
   const clean = title.trim().slice(0, 100);
   if (!clean) throw new Error("EMPTY_TITLE");
   const task = await prisma.task.create({ data: { userId, title: clean } });
-  return { id: task.id, title: task.title, done: task.done, priority: task.priority, dueDate: task.dueDate };
+  return {
+    id: task.id,
+    title: task.title,
+    done: task.done,
+    priority: task.priority,
+    dueDate: task.dueDate,
+    remindTime: task.remindTime,
+    remindLead: task.remindLead,
+    remindAnchor: cleanRemind(null, 0, task.remindAnchor).remindAnchor,
+    remindOffset: task.remindOffset,
+  };
 }
 
 export async function updateTask(
   id: string,
-  patch: { done?: boolean; priority?: boolean; title?: string; dueDate?: string | null },
+  patch: TaskPatch,
 ) {
   const userId = await requireUserId();
-  const data: { done?: boolean; priority?: boolean; title?: string; dueDate?: string | null } = {};
+  const data: TaskPatch = {};
   if (typeof patch.done === "boolean") data.done = patch.done;
   if (typeof patch.priority === "boolean") data.priority = patch.priority;
   if (typeof patch.title === "string") {
@@ -130,6 +131,15 @@ export async function updateTask(
   else if (typeof patch.dueDate === "string") {
     if (!ISO_DATE.test(patch.dueDate) || Number.isNaN(fromISO(patch.dueDate).getTime())) throw new Error("BAD_DATE");
     data.dueDate = patch.dueDate;
+  }
+  if (
+    patch.remindTime !== undefined ||
+    patch.remindLead !== undefined ||
+    patch.remindAnchor !== undefined ||
+    patch.remindOffset !== undefined
+  ) {
+    // Eslatma maydonlari birga yuboriladi (interfeys doim to'rttasini jo'natadi)
+    Object.assign(data, cleanRemind(patch.remindTime, patch.remindLead, patch.remindAnchor, patch.remindOffset));
   }
   await prisma.task.updateMany({ where: { id, userId }, data });
 }
@@ -164,5 +174,43 @@ export async function changePassword(current: string, next: string): Promise<Res
   }
   const passwordHash = await bcrypt.hash(next, 12);
   await prisma.user.update({ where: { id: userId }, data: { passwordHash } });
+  return { ok: true };
+}
+
+/* ---------- Joylashuv va namoz sozlamalari ---------- */
+
+export async function saveLocation(input: {
+  name: string;
+  lat: number;
+  lon: number;
+  method: string;
+  madhab: string;
+  timezone: string;
+  adjust: Adjustments;
+}): Promise<Result> {
+  const userId = await requireUserId();
+  const { lat, lon } = input;
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+    return { ok: false, error: "Неверные координаты" };
+  }
+  if (!(METHOD_IDS as readonly string[]).includes(input.method)) {
+    return { ok: false, error: "Неизвестный метод расчёта" };
+  }
+  const adjust: Adjustments = {};
+  const parsed = parseAdjust(input.adjust);
+  for (const key of ADJUSTABLE) if (parsed[key]) adjust[key] = parsed[key];
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: {
+      lat,
+      lon,
+      locationName: input.name.trim().slice(0, 60) || null,
+      prayerMethod: input.method,
+      asrMadhab: input.madhab === "shafi" ? "shafi" : "hanafi",
+      prayerAdjust: JSON.stringify(adjust),
+      timezone: validTimezone(input.timezone) ?? "Asia/Tashkent",
+    },
+  });
   return { ok: true };
 }

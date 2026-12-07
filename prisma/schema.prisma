@@ -13,9 +13,19 @@ model User {
   email        String       @unique
   passwordHash String
   demo         Boolean      @default(true)
+  timezone     String       @default("Asia/Tashkent")
+  /// Namoz va quyosh vaqtlari uchun joylashuv va hisoblash sozlamalari
+  lat          Float?
+  lon          Float?
+  locationName String?
+  prayerMethod String       @default("karachi")
+  asrMadhab    String       @default("hanafi")
+  /// Namoz vaqtlariga qo'lda tuzatish (daqiqa), JSON: {"fajr":-5,"isha":3}
+  prayerAdjust String       @default("{}")
   createdAt    DateTime     @default(now())
   habits       Habit[]
   tasks        Task[]
+  pushSubs     PushSubscription[]
 }
 
 model Habit {
@@ -26,6 +36,12 @@ model Habit {
   icon      String       @default("sun")
   color     String       @default("green")
   position  Int          @default(0)
+  /// Eslatma: voqea vaqti "HH:mm" (null = eslatma yo'q) va necha daqiqa oldin
+  remindTime String?
+  remindLead Int         @default(0)
+  /// O'zgaruvchan vaqt: "fajr", "sunset" va h.k. (remindTime o'rniga) + siljish (daqiqa)
+  remindAnchor String?
+  remindOffset Int       @default(0)
   createdAt DateTime     @default(now())
   user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   checks    HabitCheck[]
@@ -50,8 +66,36 @@ model Task {
   done      Boolean  @default(false)
   priority  Boolean  @default(false)
   dueDate   String?
+  /// Eslatma: muddat kunidagi vaqt "HH:mm" (null = eslatma yo'q) va necha daqiqa oldin
+  remindTime String?
+  remindLead Int      @default(0)
+  remindAnchor String?
+  remindOffset Int    @default(0)
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Bir eslatma ikki marta yuborilmasligi uchun
+model ReminderLog {
+  id      String   @id @default(cuid())
+  kind    String
+  refId   String
+  dateKey String
+  sentAt  DateTime @default(now())
+
+  @@unique([kind, refId, dateKey])
 }

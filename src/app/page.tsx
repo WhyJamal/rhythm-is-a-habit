@@ -3,6 +3,9 @@ import TrackerApp from "@/components/tracker-app";
 import { auth } from "@/lib/auth";
 import { monthRange, toISO } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
+import { ReminderSettingsProvider } from "@/components/reminder-settings";
+import { DEFAULT_SOLAR, parseAdjust, toMadhab, toMethod, type SolarSettings } from "@/lib/solar";
+import { cleanRemind } from "@/lib/reminders";
 import { toHabitColor, type ChecksMap, type HabitDTO, type IconName, type TaskDTO } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -37,6 +40,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     goal: h.goal,
     icon: h.icon as IconName,
     color: toHabitColor(h.color),
+    remindTime: h.remindTime,
+    remindLead: h.remindLead,
+    remindAnchor: cleanRemind(null, 0, h.remindAnchor).remindAnchor,
+    remindOffset: h.remindOffset,
   }));
   const taskDTOs: TaskDTO[] = tasks.map((t) => ({
     id: t.id,
@@ -44,9 +51,23 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     done: t.done,
     priority: t.priority,
     dueDate: t.dueDate,
+    remindTime: t.remindTime,
+    remindLead: t.remindLead,
+    remindAnchor: cleanRemind(null, 0, t.remindAnchor).remindAnchor,
+    remindOffset: t.remindOffset,
   }));
 
+  const solar: SolarSettings = {
+    lat: user.lat ?? DEFAULT_SOLAR.lat,
+    lon: user.lon ?? DEFAULT_SOLAR.lon,
+    method: toMethod(user.prayerMethod),
+    madhab: toMadhab(user.asrMadhab),
+    timezone: user.timezone,
+    adjust: parseAdjust(user.prayerAdjust),
+  };
+
   return (
+    <ReminderSettingsProvider value={solar}>
     <TrackerApp
       user={{ name: user.name, email: user.email }}
       initialHabits={habitDTOs}
@@ -56,5 +77,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       initialToday={toISO(now)}
       initialTab={tab}
     />
+    </ReminderSettingsProvider>
   );
 }

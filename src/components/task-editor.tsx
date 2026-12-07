@@ -3,12 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Icon from "@/components/icon";
+import ReminderFields, { type RemindValue } from "@/components/reminder-fields";
 import { fromISO, pad, toISO } from "@/lib/dates";
 import { addDaysISO, formatDue, isOverdue, todayISO } from "@/lib/due";
-import type { TaskDTO } from "@/lib/types";
+import { anchorLabel } from "@/lib/solar";
+import type { TaskDTO, TaskPatch } from "@/lib/types";
 import { btnPrimary, btnSecondary, cx, glassStrong, tap } from "@/lib/ui";
 
-type Patch = Partial<Pick<TaskDTO, "title" | "priority" | "dueDate">>;
+type Patch = TaskPatch;
 
 type Props = {
   task: TaskDTO;
@@ -32,6 +34,14 @@ export default function TaskEditor({ task, expanded, onSave, onDelete, onClose }
   const [title, setTitle] = useState(task.title);
   const [due, setDue] = useState<string | null>(task.dueDate);
   const [priority, setPriority] = useState(task.priority);
+  const [remind, setRemind] = useState<RemindValue>({
+    time: task.remindTime,
+    lead: task.remindLead,
+    anchor: task.remindAnchor,
+    offset: task.remindOffset,
+  });
+  const remindOn = remind.time !== null || remind.anchor !== null;
+  const [remindOpen, setRemindOpen] = useState(task.remindTime !== null || task.remindAnchor !== null);
   const [pop, setPop] = useState<{ left: number; top?: number; bottom?: number } | null>(null);
   const [view, setView] = useState(() => {
     const d = task.dueDate ? fromISO(task.dueDate) : new Date();
@@ -43,7 +53,11 @@ export default function TaskEditor({ task, expanded, onSave, onDelete, onClose }
   const inputRef = useRef<HTMLInputElement>(null);
 
   const clean = title.trim();
-  const dirty = clean !== task.title || due !== task.dueDate || priority !== task.priority;
+  const remindDirty =
+    remind.time !== task.remindTime ||
+    remind.anchor !== task.remindAnchor ||
+    (remindOn && (remind.lead !== task.remindLead || remind.offset !== task.remindOffset));
+  const dirty = clean !== task.title || due !== task.dueDate || priority !== task.priority || remindDirty;
 
   const save = () => {
     if (!clean) return;
@@ -52,6 +66,12 @@ export default function TaskEditor({ task, expanded, onSave, onDelete, onClose }
       if (clean !== task.title) patch.title = clean;
       if (due !== task.dueDate) patch.dueDate = due;
       if (priority !== task.priority) patch.priority = priority;
+      if (remindDirty) {
+        patch.remindTime = remind.time;
+        patch.remindLead = remindOn ? remind.lead : 0;
+        patch.remindAnchor = remind.anchor;
+        patch.remindOffset = remind.anchor ? remind.offset : 0;
+      }
       onSave(patch);
     }
     onClose();
@@ -176,6 +196,20 @@ export default function TaskEditor({ task, expanded, onSave, onDelete, onClose }
           Важная
         </button>
 
+        <button
+          type="button"
+          onClick={() => setRemindOpen((v) => !v)}
+          aria-expanded={remindOpen}
+          className={cx(
+            tap,
+            "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium active:scale-95",
+            remindOn ? "bg-ios-green/15 text-ios-greentext" : "bg-fill text-label-2 hover:text-ink",
+          )}
+        >
+          <Icon name="bell" size={12} />
+          {remind.anchor ? anchorLabel(remind.anchor) : (remind.time ?? "Напомнить")}
+        </button>
+
         <span className="flex-1" />
 
         <button
@@ -197,6 +231,18 @@ export default function TaskEditor({ task, expanded, onSave, onDelete, onClose }
           Готово
         </button>
       </div>
+
+      {remindOpen && (
+        <ReminderFields
+          compact
+          needsDate
+          value={remind}
+          onChange={(v) => {
+            setRemind(v);
+            if ((v.time || v.anchor) && !due) setDue(todayISO());
+          }}
+        />
+      )}
 
       {pop &&
         createPortal(

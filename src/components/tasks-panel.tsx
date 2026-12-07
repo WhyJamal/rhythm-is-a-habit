@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Icon from "@/components/icon";
 import TaskEditor from "@/components/task-editor";
 import { formatDue, isOverdue } from "@/lib/due";
-import type { TaskDTO } from "@/lib/types";
+import type { TaskDTO, TaskPatch } from "@/lib/types";
 import { cx, glass, tap } from "@/lib/ui";
 
 type Filter = "Все" | "Активные" | "Готово";
@@ -15,7 +15,7 @@ type Props = {
   onAdd: (title: string) => Promise<void>;
   onToggle: (id: string) => void;
   onPriority: (id: string) => void;
-  onEdit: (id: string, patch: Partial<Pick<TaskDTO, "title" | "priority" | "dueDate">>) => void;
+  onEdit: (id: string, patch: TaskPatch) => void;
   onDelete: (id: string) => void;
   onEditingChange?: (editing: boolean) => void;
 };

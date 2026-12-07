@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/inter";
 import "./globals.css";
 import PwaRegister from "@/components/pwa-register";
+import ReminderSound from "@/components/reminder-sound";
 
 export const metadata: Metadata = {
   title: "Ритм — привычки и задачи",
@@ -38,7 +39,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-dvh bg-page font-sans text-[13px] text-ink antialiased selection:bg-ios-blue/20">
         {children}
         <PwaRegister />
+        <ReminderSound />
       </body>
     </html>
   );
-}
+} 

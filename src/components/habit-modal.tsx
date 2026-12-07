@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Icon from "@/components/icon";
+import ReminderFields, { type RemindValue } from "@/components/reminder-fields";
 import Spinner from "@/components/spinner";
-import { HABIT_COLORS, type HabitColor, type HabitDTO, type IconName } from "@/lib/types";
+import { HABIT_COLORS, type HabitColor, type HabitDTO, type HabitValues, type IconName } from "@/lib/types";
 import { btnPrimary, btnSecondary, cx, field, glassStrong, habitPalette, tap } from "@/lib/ui";
 
 const iconChoices: { icon: IconName; label: string }[] = [
@@ -15,7 +16,7 @@ const iconChoices: { icon: IconName; label: string }[] = [
   { icon: "moon", label: "Луна" },
 ];
 
-type Values = { title: string; goal: string; icon: IconName; color: HabitColor };
+type Values = HabitValues;
 
 type Props = {
   habit?: HabitDTO | null;
@@ -31,6 +32,12 @@ export default function HabitModal({ habit, onClose, onSave, onDelete }: Props) 
   const [goal, setGoal] = useState(habit?.goal ?? "");
   const [icon, setIcon] = useState<IconName>(habit?.icon ?? "sun");
   const [color, setColor] = useState<HabitColor>(habit?.color ?? "green");
+  const [remind, setRemind] = useState<RemindValue>({
+    time: habit?.remindTime ?? null,
+    lead: habit?.remindLead ?? 0,
+    anchor: habit?.remindAnchor ?? null,
+    offset: habit?.remindOffset ?? 0,
+  });
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -65,7 +72,16 @@ export default function HabitModal({ habit, onClose, onSave, onDelete }: Props) 
     if (!title.trim() || busy) return;
     setBusy(true);
     try {
-      await onSave({ title, goal, icon, color });
+      await onSave({
+        title,
+        goal,
+        icon,
+        color,
+        remindTime: remind.time,
+        remindLead: remind.lead,
+        remindAnchor: remind.anchor,
+        remindOffset: remind.offset,
+      });
     } finally {
       setBusy(false);
     }
@@ -179,6 +195,7 @@ export default function HabitModal({ habit, onClose, onSave, onDelete }: Props) 
               );
             })}
           </div>
+          <ReminderFields value={remind} onChange={setRemind} />
           <button className={cx(btnPrimary, "mt-5 w-full py-3.5 text-[15px]")} type="submit" disabled={busy || !title.trim()}>
             {busy && !confirmDelete ? <Spinner size={16} /> : <Icon name={editing ? "check" : "plus"} size={16} />}
             {editing ? "Сохранить" : "Добавить"}
