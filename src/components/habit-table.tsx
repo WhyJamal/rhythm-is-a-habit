@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Icon from "@/components/icon";
 import type { ChecksMap, HabitDTO } from "@/lib/types";
 import { isoOf } from "@/lib/dates";
-import { cx, glass, habitPalette, tap } from "@/lib/ui";
+import { cx, glass, glassStrong, habitPalette, tap } from "@/lib/ui";
 
 type Props = {
   habits: HabitDTO[];
@@ -54,6 +55,83 @@ export default function HabitTable(p: Props) {
     setWk({ key: now.getFullYear() * 12 + now.getMonth(), idx: Math.floor((now.getDate() - 1) / 7) });
     p.onToday();
   };
+
+
+  /* ---- Telefon: kun qatori ekran tepasiga yopishadi, jadval tugaganda silliq ketadi ---- */
+  const dayRowRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const [mounted, setMounted] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  useEffect(() => {
+    if (!mounted) return;
+    const mq = window.matchMedia("(max-width: 800px)");
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const row = dayRowRef.current;
+      const list = listRef.current;
+      const bar = barRef.current;
+      if (!mq.matches || !row || !list || !bar) return setPinned(false);
+      const pinTop = parseFloat(getComputedStyle(bar).top) || 8;
+      const rowRect = row.getBoundingClientRect();
+      const listRect = list.getBoundingClientRect();
+      // Oxirgi karta ko'tarilganda qator uni itarib, tepaga chiqib ketadi (native sticky kabi)
+      const shift = Math.min(0, listRect.bottom - (pinTop + bar.offsetHeight));
+      bar.style.transform = `translate3d(0, ${shift}px, 0)`;
+      bar.style.left = `${rowRect.left - 8}px`;
+      bar.style.width = `${rowRect.width + 16}px`;
+      setPinned(rowRect.top <= pinTop && listRect.bottom > pinTop + 2);
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [mounted, weekIdx, p.habits.length]);
+
+  const dayHeader = (
+    <div className="grid grid-cols-7 text-center">
+    {weekSlots.map((day, i) => {
+      if (!day) return <span key={i} />;
+      const weekday = new Date(p.year, p.month0, day).getDay();
+      const weekend = weekday === 0 || weekday === 6;
+      const isToday = day === p.selectedToday;
+      return (
+        <div key={day} className="flex flex-col items-center gap-0.5">
+          <span
+            className={cx(
+              "text-[10px] leading-[1.5]",
+              isToday ? "text-ios-blue" : weekend ? "text-ios-blue/60" : "text-label-3",
+            )}
+          >
+            {WEEKDAYS[weekday]}
+          </span>
+          <b
+            className={cx(
+              "inline-flex h-6 min-w-6 items-center justify-center rounded-full text-[12px] font-semibold",
+              isToday
+                ? "bg-ios-blue text-white shadow-[0_3px_8px_-2px_rgba(0,122,255,0.6)]"
+                : weekend
+                  ? "text-ios-blue/60"
+                  : "text-label-2",
+            )}
+          >
+            {day}
+          </b>
+        </div>
+      );
+    })}
+  </div>
+  );
 
   return (
     <section className={cx(glass, "overflow-hidden rounded-[32px]")}>
@@ -316,40 +394,11 @@ export default function HabitTable(p: Props) {
           </button>
         </div>
 
-        <div className="mb-1 grid grid-cols-7 text-center">
-          {weekSlots.map((day, i) => {
-            if (!day) return <span key={i} />;
-            const weekday = new Date(p.year, p.month0, day).getDay();
-            const weekend = weekday === 0 || weekday === 6;
-            const isToday = day === p.selectedToday;
-            return (
-              <div key={day} className="flex flex-col items-center gap-0.5">
-                <span
-                  className={cx(
-                    "text-[10px] leading-[1.5]",
-                    isToday ? "text-ios-blue" : weekend ? "text-ios-blue/60" : "text-label-3",
-                  )}
-                >
-                  {WEEKDAYS[weekday]}
-                </span>
-                <b
-                  className={cx(
-                    "inline-flex h-6 min-w-6 items-center justify-center rounded-full text-[12px] font-semibold",
-                    isToday
-                      ? "bg-ios-blue text-white shadow-[0_3px_8px_-2px_rgba(0,122,255,0.6)]"
-                      : weekend
-                        ? "text-ios-blue/60"
-                        : "text-label-2",
-                  )}
-                >
-                  {day}
-                </b>
-              </div>
-            );
-          })}
+        <div ref={dayRowRef} className="mb-1 px-3">
+          {dayHeader}
         </div>
 
-        <ul className="flex flex-col gap-2.5">
+        <ul ref={listRef} className="flex flex-col gap-2.5">
           {p.habits.map((habit) => {
             const pal = habitPalette[habit.color];
             const count = Array.from({ length: p.countDays }, (_, i) => i + 1).filter((day) =>
@@ -462,6 +511,22 @@ export default function HabitTable(p: Props) {
         <Icon name="plus" size={14} />
         Добавить привычку
       </button>
+
+      {mounted &&
+        createPortal(
+          <div
+            ref={barRef}
+            aria-hidden="true"
+            className={cx(
+              glassStrong,
+              "fixed top-[calc(env(safe-area-inset-top,0px)+8px)] z-30 rounded-[20px] px-5 py-1.5 transition-opacity duration-150 min-[801px]:hidden",
+              pinned ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
+            )}
+          >
+            {dayHeader}
+          </div>,
+          document.body,
+        )}
     </section>
   );
 }

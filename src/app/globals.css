@@ -157,6 +157,41 @@ html[data-bg="plain"] .ambient {
   display: none;
 }
 
+/* ---------- Qotirilgan fon (carbon / halo / gold uchun umumiy) ----------
+   Avval `background-attachment: fixed` ishlatilgan: u har scroll kadrida butun fonni qayta chizardi.
+   Endi fon alohida GPU qatlamida (position: fixed + translateZ) turadi: ko'rinish AYNAN o'sha
+   (metall joyida turadi, sahifa uning ustida suriladi), lekin bir marta chiziladi va scrollda bepul. */
+html[data-bg="carbon"] .app-bg,
+html[data-bg="halo"] .app-bg,
+html[data-bg="gold"] .app-bg {
+  background: transparent;
+  isolation: isolate;
+}
+html[data-bg="carbon"] .app-bg::before,
+html[data-bg="halo"] .app-bg::before,
+html[data-bg="gold"] .app-bg::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh; /* telefon manzil paneli o'zgarganda qayta chizilmasin */
+  z-index: -1;
+  pointer-events: none;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+html[data-bg="carbon"] .app-bg::before {
+  background: var(--bgv-carbon-page);
+}
+html[data-bg="halo"] .app-bg::before {
+  background: var(--bgv-halo-page);
+}
+html[data-bg="gold"] .app-bg::before {
+  background: var(--bgv-gold-page);
+}
+
 /* ---------- Karbon: barcha panellar (div) glossy uglerod tola — Koenigsegg uslubi ---------- */
 :root {
   --bgv-carbon-page:
@@ -193,11 +228,6 @@ html[data-bg="plain"] .ambient {
     linear-gradient(207deg, #222 3px, transparent 3px) 6px 3px / 12px 12px,
     linear-gradient(90deg, #1b1b1b 6px, transparent 6px) 0 0 / 12px 12px,
     linear-gradient(#1d1d1d 25%, #1a1a1a 25%, #1a1a1a 50%, transparent 50%, transparent 75%, #242424 75%, #242424) 0 0 / 12px 12px #131313;
-}
-html[data-bg="carbon"] .app-bg {
-  background: var(--bgv-carbon-page);
-  /* metall sirt joyida turadi, sahifa aylanganda ustidan "yurmaydi" */
-  background-attachment: fixed;
 }
 html[data-bg="carbon"] .ambient {
   display: none;
@@ -307,7 +337,6 @@ html[data-bg="carbon"] select option {
   color: var(--carbon-field-text);
 }
 
-
 /* ---------- Halo (Aurora): ko'k fon, panellar — to'liq sariq (oltin) lak; hoverda aylanuvchi nurli chegara ---------- */
 @property --halo-angle {
   syntax: "<angle>";
@@ -360,10 +389,6 @@ html[data-bg="carbon"] select option {
     linear-gradient(115deg, rgba(255, 255, 255, 0) 24%, rgba(255, 255, 255, 0.4) 37%, rgba(255, 255, 255, 0) 50%),
     linear-gradient(160deg, #f6d25a 0%, #e6aa00 55%, #b47a00 100%);
 }
-html[data-bg="halo"] .app-bg {
-  background: var(--bgv-halo-page);
-  background-attachment: fixed;
-}
 html[data-bg="halo"] .ambient {
   display: none;
 }
@@ -393,15 +418,31 @@ html[data-bg="halo"] .glass-strong {
   --color-gsolid-hi: #ffe27a;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
 }
-/* ustiga borganda yoki bosganda: chegara yonib, sekin aylanadi */
-html[data-bg="halo"] .glass:hover,
-html[data-bg="halo"] .glass:active,
-html[data-bg="halo"] .glass:focus-within,
-html[data-bg="halo"] .glass-strong:hover,
-html[data-bg="halo"] .glass-strong:focus-within {
-  background: var(--bgv-halo-panel-hot);
-  box-shadow: var(--halo-shadow-hot);
-  animation: halo-spin 6s linear infinite;
+
+/* Sichqonchali qurilmada: ustiga borganda chegara yonib, sekin aylanadi (avvalgidek). */
+@media (hover: hover) and (pointer: fine) {
+  html[data-bg="halo"] .glass:hover,
+  html[data-bg="halo"] .glass:active,
+  html[data-bg="halo"] .glass:focus-within,
+  html[data-bg="halo"] .glass-strong:hover,
+  html[data-bg="halo"] .glass-strong:focus-within {
+    background: var(--bgv-halo-panel-hot);
+    box-shadow: var(--halo-shadow-hot);
+    animation: halo-spin 6s linear infinite;
+  }
+}
+/* Telefon: xuddi shu nurli chegara, lekin bosib turganda STATIK (aylanmaydi).
+   Aylanish telefonda :hover yopishib qolib, to'xtamay qayta chizilib, qotirardi. */
+@media (hover: none), (pointer: coarse) {
+  html[data-bg="halo"] .glass:active,
+  html[data-bg="halo"] .glass-strong:active {
+    background: var(--bgv-halo-panel-hot);
+    box-shadow: var(--halo-shadow-hot);
+  }
+  html[data-bg="halo"] .glass,
+  html[data-bg="halo"] .glass-strong {
+    text-shadow: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   html[data-bg="halo"] .glass:hover,
@@ -416,6 +457,11 @@ html[data-bg="halo"] .glass-strong:focus-within {
 html[data-bg="halo"] button[aria-pressed="true"] {
   box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.35), 0 0 12px rgba(52, 211, 153, 0.7);
 }
+@media (hover: none), (pointer: coarse) {
+  html[data-bg="halo"] button[aria-pressed="true"] {
+    box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.5), 0 0 6px rgba(52, 211, 153, 0.6);
+  }
+}
 html[data-bg="halo"] .glass :is(input, textarea, select) {
   color: #1a1200;
   caret-color: #1a1200;
@@ -423,7 +469,6 @@ html[data-bg="halo"] .glass :is(input, textarea, select) {
 html[data-bg="halo"] .glass :is(input, textarea)::placeholder {
   color: rgb(42 28 0 / 0.5);
 }
-
 
 /* ---------- Gold (Золото): deyarli qora fon, panellar — cho'tkalangan metall oltin; hoverda yorug'lik aylanadi ---------- */
 @property --gold-angle {
@@ -476,10 +521,6 @@ html[data-bg="halo"] .glass :is(input, textarea)::placeholder {
     repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.16) 0 1px, rgba(110, 70, 0, 0.14) 1px 3px),
     conic-gradient(from 210deg at 30% 20%, #c99a2e, #f6df8c, #d3a540, #fbeaa0, #c2932f 55%, #a87a22 75%, #c99a2e);
 }
-html[data-bg="gold"] .app-bg {
-  background: var(--bgv-gold-page);
-  background-attachment: fixed;
-}
 html[data-bg="gold"] .ambient {
   display: none;
 }
@@ -509,14 +550,28 @@ html[data-bg="gold"] .glass-strong {
   --color-gsolid-hi: #fbeaa0;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
 }
-html[data-bg="gold"] .glass:hover,
-html[data-bg="gold"] .glass:active,
-html[data-bg="gold"] .glass:focus-within,
-html[data-bg="gold"] .glass-strong:hover,
-html[data-bg="gold"] .glass-strong:focus-within {
-  background: var(--bgv-gold-panel-hot);
-  box-shadow: var(--gold-shadow-hot);
-  animation: gold-spin 6s linear infinite;
+@media (hover: hover) and (pointer: fine) {
+  html[data-bg="gold"] .glass:hover,
+  html[data-bg="gold"] .glass:active,
+  html[data-bg="gold"] .glass:focus-within,
+  html[data-bg="gold"] .glass-strong:hover,
+  html[data-bg="gold"] .glass-strong:focus-within {
+    background: var(--bgv-gold-panel-hot);
+    box-shadow: var(--gold-shadow-hot);
+    animation: gold-spin 6s linear infinite;
+  }
+}
+/* Telefon: bosib turganda statik nurli chegara (aylanmaydi) */
+@media (hover: none), (pointer: coarse) {
+  html[data-bg="gold"] .glass:active,
+  html[data-bg="gold"] .glass-strong:active {
+    background: var(--bgv-gold-panel-hot);
+    box-shadow: var(--gold-shadow-hot);
+  }
+  html[data-bg="gold"] .glass,
+  html[data-bg="gold"] .glass-strong {
+    text-shadow: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   html[data-bg="gold"] .glass:hover,
@@ -529,6 +584,11 @@ html[data-bg="gold"] .glass-strong:focus-within {
 }
 html[data-bg="gold"] button[aria-pressed="true"] {
   box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.35), 0 0 12px rgba(52, 211, 153, 0.7);
+}
+@media (hover: none), (pointer: coarse) {
+  html[data-bg="gold"] button[aria-pressed="true"] {
+    box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.5), 0 0 6px rgba(52, 211, 153, 0.6);
+  }
 }
 html[data-bg="gold"] .glass :is(input, textarea, select) {
   color: #1a1200;
